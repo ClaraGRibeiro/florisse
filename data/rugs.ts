@@ -185,7 +185,7 @@ const rugs = [
       },
     ],
 
-    colors: ["vermelho", "preto-vermelho", "malva-bordo"],
+    colors: ["vermelho", "malva-bordo", "preto-vermelho"],
 
     images: {
       vermelho: [
@@ -196,6 +196,16 @@ const rugs = [
         {
           url: "/products/rugs/tapete-nina/vermelho-2.jpg",
           alt: "70 × 50 cm",
+        },
+      ],
+      "malva-bordo": [
+        {
+          url: "/products/rugs/tapete-nina/malva-bordo.jpg",
+          alt: "67 × 47 cm",
+        },
+        {
+          url: "/products/rugs/tapete-nina/malva-bordo-2.jpg",
+          alt: "67 × 47 cm",
         },
       ],
       "preto-vermelho": [
@@ -209,16 +219,6 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-nina/preto-vermelho-3.jpg",
-          alt: "67 × 47 cm",
-        },
-      ],
-      "malva-bordo": [
-        {
-          url: "/products/rugs/tapete-nina/malva-bordo.jpg",
-          alt: "67 × 47 cm",
-        },
-        {
-          url: "/products/rugs/tapete-nina/malva-bordo-2.jpg",
           alt: "67 × 47 cm",
         },
       ],
