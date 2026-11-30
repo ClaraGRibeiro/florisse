@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -159,7 +160,7 @@ function GalleryCard({ item }: { item: GalleryItem }) {
             alt={`${item.productName} — ${formatColor(item.color)} — ${item.images[0]?.alt ?? ""}`}
           />
 
-          <span className="text-white absolute bottom-3 left-3 rounded-full bg-muted/60 px-3 py-1.5 text-xs font-medium shadow-sm backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5">
+          <span className="bg-muted/60 absolute bottom-3 left-3 rounded-full px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5">
             {item.productName}
           </span>
         </Link>
@@ -191,6 +192,25 @@ export default function Gallery({ items }: GalleryProps) {
     );
   }, [items]);
 
+  // Calcula a quantidade de itens de cada cor,
+  // considerando a categoria selecionada.
+  const colorCounts = useMemo(() => {
+    return items.reduce<Record<string, number>>((counts, item) => {
+      const matchesCategory =
+        category === "Todos" || item.category === category;
+
+      if (!matchesCategory) {
+        return counts;
+      }
+
+      getColorParts(item.color).forEach((colorPart) => {
+        counts[colorPart] = (counts[colorPart] ?? 0) + 1;
+      });
+
+      return counts;
+    }, {});
+  }, [items, category]);
+
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
       const matchesCategory =
@@ -219,7 +239,9 @@ export default function Gallery({ items }: GalleryProps) {
           Todos
           <span
             className={`text-xs ${
-              category === "Todos" ? "text-primary-foreground/80" : "text-muted"
+              category === "Todos"
+                ? "text-primary-foreground/80"
+                : "text-muted"
             }`}
           >
             {items.length}
@@ -285,6 +307,7 @@ export default function Gallery({ items }: GalleryProps) {
           {availableColors.map((color) => {
             const colorName = normalizeColor(color.name);
             const isSelected = selectedColor === colorName;
+            const colorCount = colorCounts[colorName] ?? 0;
 
             return (
               <button
@@ -303,7 +326,11 @@ export default function Gallery({ items }: GalleryProps) {
                   className="h-4 w-4 rounded-full border border-black/10 shadow-sm"
                   style={{ backgroundColor: color.hex }}
                 />
-                <span>{formatColor(color.name)}</span>
+
+                <span>
+                  {formatColor(color.name)}{" "}
+                  <span className="text-muted">({colorCount})</span>
+                </span>
               </button>
             );
           })}
