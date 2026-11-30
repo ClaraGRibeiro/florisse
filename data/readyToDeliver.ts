@@ -41,6 +41,15 @@ const readyToDeliver: ReadyToDeliver[] = [
   },
   {
     name: null,
+    productId: "tapete-nina",
+    color: "malva-bordo",
+    images: null,
+    size: "KIT 2 peças: 67 × 47 cm",
+    price: 70,
+    quantity: 2,
+  },
+  {
+    name: null,
     productId: "tapete-janine",
     color: "verde limao-cru",
     images: null,
