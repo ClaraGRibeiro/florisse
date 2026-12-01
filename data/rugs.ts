@@ -111,28 +111,28 @@ const rugs = [
     sizes: [
       {
         label: "65 × 45 cm",
-        price: 35,
+        price: 40,
         sales: 0,
       },
       {
         label: "100 × 45 cm",
-        price: 80,
+        price: 85,
         sales: 0,
       },
       {
         label: "120 × 45 cm",
-        price: 100,
+        price: 105,
         sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 45 cm)",
-        price: (80 + 80) * DISCOUNT,
-        noDiscount: 80 + 80,
+        price: (85 + 85) * DISCOUNT,
+        noDiscount: 85 + 85,
       },
       {
         label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (35 + 35 + 100) * DISCOUNT,
-        noDiscount: 35 + 35 + 100,
+        price: (40 + 40 + 105) * DISCOUNT,
+        noDiscount: 40 + 40 + 105,
       },
     ],
 
@@ -160,28 +160,28 @@ const rugs = [
     sizes: [
       {
         label: "65 × 45 cm",
-        price: 35,
+        price: 40,
         sales: 1,
       },
       {
         label: "100 × 45 cm",
-        price: 80,
+        price: 85,
         sales: 0,
       },
       {
         label: "120 × 45 cm",
-        price: 100,
+        price: 105,
         sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 45 cm)",
-        price: (80 + 80) * DISCOUNT,
-        noDiscount: 80 + 80,
+        price: (85 + 85) * DISCOUNT,
+        noDiscount: 85 + 85,
       },
       {
         label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (35 + 35 + 100) * DISCOUNT,
-        noDiscount: 35 + 35 + 100,
+        price: (40 + 40 + 105) * DISCOUNT,
+        noDiscount: 40 + 40 + 105,
       },
     ],
 
