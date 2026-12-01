@@ -389,10 +389,6 @@ const rugs = [
           url: "/products/rugs/tapete-janine/verde limao-cru-2.jpg",
           alt: "70 × 50 cm",
         },
-        {
-          url: "/products/rugs/tapete-janine/verde limao-cru-3.jpg",
-          alt: "70 × 50 cm",
-        },
       ],
 
       "cru-verde militar-alecrim": [
