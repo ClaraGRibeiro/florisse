@@ -9,13 +9,13 @@ const tableware = [
     sizes: [
       {
         label: "37 cm",
-        price: 27,
+        price: 25,
         sales: 2,
       },
       {
         label: "KIT 6 peças: 6 (37 cm)",
-        price: (27 + 27 + 27 + 27 + 27 + 27) * DISCOUNT,
-        noDiscount: 27 + 27 + 27 + 27 + 27 + 27,
+        price: (25 + 25 + 25 + 25 + 25 + 25) * DISCOUNT,
+        noDiscount: 25 + 25 + 25 + 25 + 25 + 25,
       },
     ],
 
@@ -46,7 +46,7 @@ const tableware = [
     sizes: [
       {
         label: "100 × 25 cm",
-        price: 45,
+        price: 40,
         sales: 0,
       },
     ],
@@ -115,39 +115,9 @@ const tableware = [
     },
   },
 
-  // Sousplat Margarida
+  // Sousplat Concha
   // {
-  //   name: "Sousplat Margarida",
-  //   category: "Mesa Posta",
-
-  //   sizes: [
-  //     {
-  //       label: "37 cm",
-  //       price: 30,
-  //       sales: 0,
-  //     },
-  //     {
-  //       label: "KIT 6 peças: 6 (37 cm)",
-  //       price: (30 + 30 + 30 + 30 + 30 + 30) * DISCOUNT,
-  //       noDiscount: 30 + 30 + 30 + 30 + 30 + 30,
-  //     },
-  //   ],
-
-  //   colors: ["vermelho"],
-
-  //   images: {
-  //     vermelho: [
-  //       {
-  //         url: "/products/tableware/sousplat-margarida/vermelho.jpg",
-  //         alt: "37 cm",
-  //       },
-  //     ],
-  //   },
-  // },
-
-  // Sousplat Conchas
-  // {
-  //   name: "Sousplat Conchas",
+  //   name: "Sousplat Concha",
   //   category: "Mesa Posta",
 
   //   sizes: [
@@ -168,7 +138,7 @@ const tableware = [
   //   images: {
   //     "cru-malva-bordo": [
   //       {
-  //         url: "/products/tableware/sousplat-conchas/cru-malva-bordo.jpg",
+  //         url: "/products/tableware/sousplat-concha/cru-malva-bordo.jpg",
   //         alt: "37 cm",
   //       },
   //     ],
