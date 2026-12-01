@@ -87,7 +87,7 @@ const readyToDeliver: ReadyToDeliver[] = [
       ],
     },
     size: "KIT 7 peças: 6 (37 cm) + 1 (100 × 25 cm)",
-    price: (25 + 25 + 25 + 25 + 25 + 25) * DISCOUNT + 40,
+    price: (25 + 25 + 25 + 25 + 25 + 25) * DISCOUNT + 45,
     quantity: 1,
   },
 
