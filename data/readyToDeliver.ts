@@ -32,6 +32,15 @@ const readyToDeliver: ReadyToDeliver[] = [
   },
   {
     name: null,
+    productId: "tapete-cris",
+    color: "cinza",
+    images: null,
+    size: "KIT 2 peças: 65 × 45 cm",
+    price: 70,
+    quantity: 2,
+  },
+  {
+    name: null,
     productId: "tapete-nina",
     color: "preto-vermelho",
     images: null,

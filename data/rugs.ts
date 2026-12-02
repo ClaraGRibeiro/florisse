@@ -136,7 +136,7 @@ const rugs = [
       },
     ],
 
-    colors: ["bordo"],
+    colors: ["bordo", "cinza"],
 
     images: {
       bordo: [
@@ -146,6 +146,16 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-cris/bordo-2.jpg",
+          alt: "65 × 45 cm",
+        },
+      ],
+      cinza: [
+        {
+          url: "/products/rugs/tapete-cris/cinza.jpg",
+          alt: "65 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-cris/cinza-2.jpg",
           alt: "65 × 45 cm",
         },
       ],
