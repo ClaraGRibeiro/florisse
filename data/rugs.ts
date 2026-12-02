@@ -83,7 +83,9 @@ const rugs = [
       },
     ],
 
-    colors: ["malva"],
+    colors: ["malva"
+      // , "verde militar"
+    ],
 
     images: {
       malva: [
@@ -100,6 +102,20 @@ const rugs = [
           alt: "65 × 45 cm",
         },
       ],
+      // "verde militar": [
+      //   {
+      //     url: "/products/rugs/tapete-cleo/verde militar.jpg",
+      //     alt: "65 × 45 cm",
+      //   },
+      //   {
+      //     url: "/products/rugs/tapete-cleo/verde militar-2.jpg",
+      //     alt: "65 × 45 cm",
+      //   },
+      //   {
+      //     url: "/products/rugs/tapete-cleo/verde militar-3.jpg",
+      //     alt: "65 × 45 cm",
+      //   },
+      // ],
     },
   },
 
@@ -434,7 +450,9 @@ const rugs = [
       },
     ],
 
-    colors: ["telha-bege"],
+    colors: ["telha-bege"
+      // , "verde militar-bege"
+    ],
 
     images: {
       "telha-bege": [
@@ -447,6 +465,16 @@ const rugs = [
           alt: "76 × 53 cm",
         },
       ],
+      // "verde militar-bege": [
+      //   {
+      //     url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
+      //     alt: "70 × 50 cm",
+      //   },
+      //   {
+      //     url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
+      //     alt: "70 × 50 cm",
+      //   },
+      // ],
     },
   },
 
