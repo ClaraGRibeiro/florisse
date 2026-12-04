@@ -1,0 +1,407 @@
+import path from "node:path";
+import { readFile } from "node:fs/promises";
+import sharp from "sharp";
+
+import { BRAND, CITY, SLOGAN, WHATSAPP_NUMBER } from "@/data/config";
+import { getColorHex } from "@/lib/colors";
+import { ReadyProduct } from "@/types/product";
+import { formatColor } from "@/utils/format";
+
+const WIDTH = 1080;
+const PAD = 36;
+const GAP = 16;
+const HEADER_HEIGHT = 150;
+const FOOTER_HEIGHT = 92;
+
+const PALETTE = {
+  background: "#f7efe4",
+  card: "#fbf6ee",
+  foreground: "#3d2b1f",
+  muted: "#8a7560",
+  primary: "#c2643b",
+  secondary: "#7a8c5c",
+  border: "rgba(61, 43, 31, 0.14)",
+};
+
+// Respiração dentro do bloco de texto de cada card (foto → nome → tamanho → cor
+// → bolhas de preço).
+const SPACING = {
+  imageGap: 24,
+  nameOffset: 24,
+  nameLineStep: 22,
+  nameSizeGap: 26,
+  sizeLineStep: 22,
+  sizeColorGap: 24,
+  colorPillGap: 16,
+  pillHeight: 32,
+  bottomPad: 12,
+};
+
+const SERIF = "Georgia, 'Times New Roman', 'DejaVu Serif', serif";
+const SANS =
+  "Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif";
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatPrice(value: number): string {
+  return value.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
+function wrapText(text: string, maxChars: number, maxLines = 2): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+
+  let line = "";
+
+  for (const word of words) {
+    if (!line) {
+      line = word;
+    } else if (line.length + word.length + 1 <= maxChars) {
+      line += ` ${word}`;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  }
+
+  if (line) {
+    lines.push(line);
+  }
+
+  if (lines.length <= maxLines) {
+    return lines;
+  }
+
+  const trimmed = lines.slice(0, maxLines);
+  trimmed[maxLines - 1] = `${trimmed[maxLines - 1].slice(0, maxChars - 1)}…`;
+
+  return trimmed;
+}
+
+function wrapSizeText(text: string, maxChars: number): string[] {
+  if (text.length <= maxChars) {
+    return [text];
+  }
+
+  const plusIndex = text.indexOf(" + ");
+
+  if (plusIndex !== -1) {
+    const first = text.slice(0, plusIndex);
+    const second = text.slice(plusIndex + 1);
+
+    if (first.length <= maxChars && second.length <= maxChars) {
+      return [first, second];
+    }
+  }
+
+  return wrapText(text, maxChars, 2);
+}
+
+const thumbnailCache = new Map<string, string | null>();
+
+async function readPublicFile(url: string): Promise<Buffer | null> {
+  const filePath = path.join(process.cwd(), "public", url.replace(/^\/+/, ""));
+
+  try {
+    return await readFile(filePath);
+  } catch {
+    return null;
+  }
+}
+
+async function loadThumbnail(
+  url: string,
+  width: number,
+  height: number,
+): Promise<string | null> {
+  const key = `${url}|${width}|${height}`;
+
+  if (thumbnailCache.has(key)) {
+    return thumbnailCache.get(key) ?? null;
+  }
+
+  const file = await readPublicFile(url);
+
+  if (!file) {
+    thumbnailCache.set(key, null);
+    return null;
+  }
+
+  try {
+    const buffer = await sharp(file)
+      .resize(width, height, { fit: "cover" })
+      .jpeg({ quality: 82 })
+      .toBuffer();
+
+    const dataUrl = `data:image/jpeg;base64,${buffer.toString("base64")}`;
+
+    thumbnailCache.set(key, dataUrl);
+
+    return dataUrl;
+  } catch {
+    thumbnailCache.set(key, null);
+    return null;
+  }
+}
+
+// Mesma geometria de utils/gradient.ts (getGradient): faixas duras em diagonal
+// (135deg), uma por cor, para o swatch ficar dividido entre as cores.
+function gradientDef(id: string, hex: string[]): string {
+  if (hex.length === 1) {
+    return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hex[0]}"/><stop offset="1" stop-color="${hex[0]}"/></linearGradient>`;
+  }
+
+  const step = 1 / hex.length;
+
+  const stops = hex.map(
+    (color, index) =>
+      `<stop offset="${(index * step).toFixed(3)}" stop-color="${color}"/><stop offset="${((index + 1) * step).toFixed(3)}" stop-color="${color}"/>`,
+  );
+
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.join("")}</linearGradient>`;
+}
+
+export function buildFlyerText(items: ReadyProduct[]): string {
+  const lines = [
+    `🧶 *Pronta entrega ${BRAND}*`,
+    "Peças já prontas, escolhidas para você",
+    "",
+  ];
+
+  items.forEach((item, index) => {
+    lines.push(
+      `${index + 1}. *${item.name}* — ${formatColor(item.readyColor)}`,
+    );
+    lines.push(
+      `   ${item.readySize} · ${item.readyQuantity} ${
+        item.readyQuantity > 1 ? "disponíveis" : "disponível"
+      } · ${formatPrice(item.readyPrice)}`,
+    );
+  });
+
+  lines.push("");
+  lines.push(`📎 Me chama no WhatsApp: ${WHATSAPP_NUMBER}`);
+  lines.push(`📍 ${CITY}`);
+  lines.push(SLOGAN);
+
+  return lines.join("\n");
+}
+
+export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
+  const columns = items.length <= 2 ? 2 : 3;
+  const cardWidth = Math.floor(
+    (WIDTH - PAD * 2 - GAP * (columns - 1)) / columns,
+  );
+  const innerImageWidth = cardWidth - 20;
+  const innerImageHeight = cardWidth - 20;
+
+  const nameSize = columns === 3 ? 19 : 22;
+  const nameChars = Math.floor((cardWidth - 28) / (nameSize * 0.55));
+  const sizeMetaSize = columns === 3 ? 15 : 17;
+  const colorMetaSize = columns === 3 ? 13 : 15;
+  const priceSize = columns === 3 ? 20 : 24;
+
+  const defs: string[] = [
+    `<clipPath id="folheto-logo"><circle cx="${PAD + 40}" cy="74" r="40"/></clipPath>`,
+  ];
+
+  const prepared = await Promise.all(
+    items.map(async (item, index) => {
+      const gradientId = `folheto-grad-${index}`;
+      const colorHex = getColorHex(item.readyColor);
+
+      defs.push(gradientDef(gradientId, colorHex));
+
+      const image = item.images[item.readyColor]?.[0]?.url;
+      const thumbnail = image
+        ? await loadThumbnail(image, innerImageWidth, innerImageHeight)
+        : null;
+
+      const colorText = formatColor(item.readyColor);
+      const sizeLines = wrapSizeText(
+        item.readySize,
+        Math.floor((cardWidth - 28) / (sizeMetaSize * 0.55)),
+      );
+
+      return {
+        item,
+        thumbnail,
+        gradientId,
+        nameLines: wrapText(item.name, nameChars, 2),
+        sizeLines,
+        colorText,
+        price: formatPrice(item.readyPrice),
+      };
+    }),
+  );
+
+  const logo = await loadThumbnail("/logo.webp", 80, 80);
+
+  const rows = Math.max(1, Math.ceil(prepared.length / columns));
+
+  const rowHeights: number[] = [];
+
+  for (let row = 0; row < rows; row++) {
+    const slice = prepared.slice(row * columns, (row + 1) * columns);
+    const longestName = Math.max(...slice.map((card) => card.nameLines.length));
+    const longestSize = Math.max(...slice.map((card) => card.sizeLines.length));
+
+    const textStrip =
+      SPACING.nameOffset +
+      (longestName - 1) * SPACING.nameLineStep +
+      SPACING.nameSizeGap +
+      (longestSize - 1) * SPACING.sizeLineStep +
+      SPACING.sizeColorGap +
+      SPACING.colorPillGap +
+      SPACING.pillHeight +
+      SPACING.bottomPad;
+
+    rowHeights.push(innerImageHeight + SPACING.imageGap + textStrip);
+  }
+
+  const gridHeight =
+    rowHeights.reduce((total, height) => total + height, 0) + GAP * (rows - 1);
+  const height = HEADER_HEIGHT + gridHeight + FOOTER_HEIGHT;
+
+  const rowTops: number[] = [];
+
+  for (let row = 0; row < rows; row++) {
+    rowTops.push(
+      HEADER_HEIGHT +
+        rowHeights.slice(0, row).reduce((total, height) => total + height, 0) +
+        GAP * row,
+    );
+  }
+
+  const cards: string[] = [];
+
+  for (const [index, card] of prepared.entries()) {
+    const row = Math.floor(index / columns);
+    const column = index % columns;
+    const x = PAD + column * (cardWidth + GAP);
+    const y = rowTops[row];
+    const cardHeight = rowHeights[row];
+    const clipId = `folheto-clip-${index}`;
+
+    defs.push(
+      `<clipPath id="${clipId}"><rect x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" rx="16"/></clipPath>`,
+    );
+
+    const textTop = y + innerImageHeight + SPACING.imageGap;
+    const priceWidth = Math.round(card.price.length * (priceSize * 0.55) + 26);
+    const qtyLabel = card.item.readyQuantity > 1 ? "disponíveis" : "disponível";
+    const qtyText = `${card.item.readyQuantity} ${qtyLabel}`;
+    const qtySize = columns === 3 ? 15 : 17;
+    const qtyWidth = Math.round(qtyText.length * 8 + 24);
+
+    const qtyFits = priceWidth + qtyWidth + 12 <= cardWidth - 24;
+
+    const sizeBaseline =
+      textTop +
+      SPACING.nameOffset +
+      (card.nameLines.length - 1) * SPACING.nameLineStep +
+      SPACING.nameSizeGap;
+    const colorBaseline =
+      sizeBaseline +
+      (card.sizeLines.length - 1) * SPACING.sizeLineStep +
+      SPACING.sizeColorGap;
+    const dotRadius = columns === 3 ? 9 : 11;
+    const dotCenterX = x + 14 + dotRadius;
+    const dotCenterY = colorBaseline - 6;
+    const pillTop = y + cardHeight - SPACING.pillHeight - SPACING.bottomPad;
+    const pillBaseline = pillTop + SPACING.pillHeight / 2 + 5;
+
+    cards.push(`
+      <rect x="${x}" y="${y}" width="${cardWidth}" height="${cardHeight}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+
+      ${
+        card.thumbnail
+          ? `<image href="${card.thumbnail}" x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" clip-path="url(#${clipId})"/>`
+          : `<rect x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" rx="16" fill="url(#${card.gradientId})"/>`
+      }
+
+      ${card.nameLines
+        .map(
+          (line, lineIndex) =>
+            `<text x="${x + 14}" y="${textTop + SPACING.nameOffset + lineIndex * SPACING.nameLineStep}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+        )
+        .join("")}
+
+      ${card.sizeLines
+        .map(
+          (line, lineIndex) =>
+            `<text x="${x + 14}" y="${sizeBaseline + lineIndex * SPACING.sizeLineStep}" font-family="${SANS}" font-size="${sizeMetaSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+        )
+        .join("")}
+
+      <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius + 2}" fill="none" stroke="${PALETTE.border}" stroke-width="1.2"/>
+      <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius}" fill="url(#${card.gradientId})" stroke="${PALETTE.background}" stroke-width="2"/>
+      <text x="${x + 14 + dotRadius * 2 + 10}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorMetaSize}" fill="${PALETTE.muted}">${escapeXml(card.colorText)}</text>
+
+      <rect x="${x + 12}" y="${pillTop}" width="${priceWidth}" height="${SPACING.pillHeight}" rx="12" fill="${PALETTE.primary}"/>
+      <text x="${x + 12 + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="600" fill="#ffffff">${escapeXml(card.price)}</text>
+
+      ${
+        qtyFits
+          ? `<rect x="${x + cardWidth - 12 - qtyWidth}" y="${pillTop}" width="${qtyWidth}" height="${SPACING.pillHeight}" rx="12" fill="${PALETTE.secondary}"/>
+      <text x="${x + cardWidth - 12 - qtyWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SANS}" font-size="${qtySize}" font-weight="600" fill="#ffffff">${escapeXml(qtyText)}</text>`
+          : `<text x="${x + cardWidth - 14}" y="${pillBaseline}" text-anchor="end" font-family="${SANS}" font-size="14" font-weight="600" fill="${PALETTE.secondary}">${escapeXml(qtyText)}</text>`
+      }
+    `);
+  }
+
+  const badge = `${items.length} ${items.length > 1 ? "peças prontas para levar" : "peça pronta para levar"}`;
+  const badgeWidth = Math.round(badge.length * 8.1 + 40);
+
+  const footerText = `Chame no WhatsApp ${WHATSAPP_NUMBER}`;
+  const footerWidth = Math.round(footerText.length * 9.4 + 44);
+  const footerTop = HEADER_HEIGHT + gridHeight + 22;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">
+  <defs>${defs.join("")}</defs>
+
+  <rect width="${WIDTH}" height="${height}" fill="${PALETTE.background}"/>
+  <circle cx="150" cy="110" r="150" fill="#f5e1c8" opacity="0.5"/>
+  <circle cx="${WIDTH - 110}" cy="${height - 120}" r="170" fill="${PALETTE.secondary}" opacity="0.12"/>
+  <circle cx="${WIDTH - 60}" cy="80" r="80" fill="${PALETTE.primary}" opacity="0.1"/>
+
+  <circle cx="${PAD + 40}" cy="74" r="40" fill="${PALETTE.card}"/>
+  ${
+    logo
+      ? `<image href="${logo}" x="${PAD}" y="34" width="80" height="80" clip-path="url(#folheto-logo)"/>`
+      : `<circle cx="${PAD + 40}" cy="74" r="40" fill="${PALETTE.primary}"/>`
+  }
+
+  <text x="${PAD + 96}" y="74" font-family="${SERIF}" font-size="34" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(BRAND)}</text>
+  <text x="${PAD + 96}" y="100" font-family="${SANS}" font-size="14" fill="${PALETTE.muted}">${escapeXml(SLOGAN)}</text>
+
+  <rect x="${WIDTH - PAD - badgeWidth}" y="52" width="${badgeWidth}" height="44" rx="22" fill="${PALETTE.primary}"/>
+  <text x="${WIDTH - PAD - badgeWidth / 2}" y="80" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="600" fill="#ffffff">${escapeXml(badge)}</text>
+
+  <line x1="${PAD}" y1="132" x2="${WIDTH - PAD}" y2="132" stroke="${PALETTE.border}" stroke-width="1.2"/>
+
+  ${cards.join("")}
+
+  <line x1="${PAD}" y1="${footerTop}" x2="${WIDTH - PAD}" y2="${footerTop}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+
+  <rect x="${WIDTH / 2 - footerWidth / 2}" y="${footerTop + 18}" width="${footerWidth}" height="46" rx="23" fill="${PALETTE.primary}"/>
+  <text x="${WIDTH / 2}" y="${footerTop + 48}" text-anchor="middle" font-family="${SANS}" font-size="17" font-weight="600" fill="#ffffff">${escapeXml(footerText)}</text>
+</svg>`;
+}
+
+export async function buildFlyerPng(items: ReadyProduct[]): Promise<Buffer> {
+  const svg = await buildFlyerSvg(items);
+
+  return sharp(Buffer.from(svg))
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
+}

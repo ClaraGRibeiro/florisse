@@ -1,3 +1,5 @@
+import ReadyFlyerShare from "./ReadyFlyerShare";
+
 type SortOption = "relevancia" | "menor-preco" | "maior-preco" | "az" | "za";
 
 type ProductFiltersProps = {
@@ -8,6 +10,7 @@ type ProductFiltersProps = {
   search: string;
   setSearch: (search: string) => void;
   resultCount: number;
+  readyIndices: number[];
   sort: SortOption;
   setSort: (sort: SortOption) => void;
 };
@@ -20,6 +23,7 @@ export default function ProductFilters({
   search,
   setSearch,
   resultCount,
+  readyIndices,
   sort,
   setSort,
 }: ProductFiltersProps) {
@@ -162,7 +166,7 @@ export default function ProductFilters({
       </div>
 
       {category === "Pronta Entrega" ? (
-        <div className="border-primary/20 bg-primary/5 rounded-2xl border px-4 py-3.5 shadow-sm">
+        <div className="border-primary/20 bg-primary/5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 shadow-sm">
           <p className="text-foreground/80 text-sm leading-relaxed">
             <span className="text-primary font-semibold">
               <span>✦</span> DISPONÍVEL AGORA!
@@ -170,6 +174,10 @@ export default function ProductFilters({
             Essas peças já estão prontas para você. Escolha sua favorita e fale
             comigo pelo WhatsApp!
           </p>
+
+          {readyIndices.length > 0 && (
+            <ReadyFlyerShare indices={readyIndices} />
+          )}
         </div>
       ) : (
         <div className="flex items-center gap-2">

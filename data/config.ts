@@ -2,6 +2,11 @@ export const DISCOUNT = 0.9;
 
 export const WHATSAPP = "https://wa.me/5538992030710";
 
+export const WHATSAPP_NUMBER = WHATSAPP.replace("https://wa.me/55", "").replace(
+  /^(\d{2})(\d{5})(\d{4})$/,
+  "($1) $2-$3",
+);
+
 export const INSTAGRAM = "https://instagram.com/florisse_croche";
 
 export const SITE = "https://florisse.vercel.app";

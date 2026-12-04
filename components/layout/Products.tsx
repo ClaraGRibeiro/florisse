@@ -79,7 +79,7 @@ export default function Products({
 
   const searchTerms = normalizeSearch(search).split(/\s+/).filter(Boolean);
 
-  const filteredProducts = categoryProducts.filter((product) => {
+  const matchesSearch = (product: Product) => {
     if (searchTerms.length === 0) return true;
 
     const readyProduct = product as ReadyProduct;
@@ -96,7 +96,17 @@ export default function Products({
     );
 
     return searchTerms.every((term) => searchableText.includes(term));
-  });
+  };
+
+  const filteredProducts = categoryProducts.filter(matchesSearch);
+
+  const readyIndices =
+    category === "Pronta Entrega"
+      ? readyProducts
+          .map((product, index) => ({ product, index }))
+          .filter(({ product }) => matchesSearch(product))
+          .map(({ index }) => index)
+      : [];
 
   const sortedProducts = 
   category === "Pronta Entrega"
@@ -172,6 +182,7 @@ export default function Products({
           window.history.replaceState({}, "", url);
         }}
         resultCount={filteredProducts.length}
+        readyIndices={readyIndices}
         sort={sort}
         setSort={setSort}
       />
