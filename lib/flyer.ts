@@ -13,6 +13,9 @@ const GAP = 16;
 const HEADER_HEIGHT = 150;
 const FOOTER_HEIGHT = 92;
 
+// Proporção das fotos do folheto: 4:5 (retrato suave, entre quadrado e 5:7).
+const IMAGE_RATIO = 5 / 4;
+
 const PALETTE = {
   background: "#f7efe4",
   card: "#fbf6ee",
@@ -202,8 +205,7 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
     (WIDTH - PAD * 2 - GAP * (columns - 1)) / columns,
   );
   const innerImageWidth = cardWidth - 20;
-  // Fotos em 5:7 (retrato) em vez de quadradas.
-  const innerImageHeight = Math.round((innerImageWidth * 7) / 5);
+  const innerImageHeight = Math.round(innerImageWidth * IMAGE_RATIO);
 
   const nameSize = columns === 3 ? 19 : 22;
   const nameChars = Math.floor((cardWidth - 28) / (nameSize * 0.55));
