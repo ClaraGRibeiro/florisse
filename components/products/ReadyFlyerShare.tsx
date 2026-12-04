@@ -118,19 +118,8 @@ export default function ReadyFlyerShare({ indices }: ReadyFlyerShareProps) {
         onClick={downloadFlyer}
         className="bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:ring-primary flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-md transition-all duration-300 hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
-        {isBusy ? (
-          <span>Montando folheto…</span>
-        ) : (
-          <>
-            <FaDownload size={14} aria-hidden="true" />
-            <span>Baixar folheto</span>
-          </>
-        )}
+        <FaDownload size={14} aria-hidden="true" />
       </button>
-
-      {message && (
-        <p className="text-secondary text-xs font-semibold">{message}</p>
-      )}
     </div>
   );
 }
