@@ -166,19 +166,20 @@ export default function ProductFilters({
       </div>
 
       {category === "Pronta Entrega" ? (
-        <div className="border-primary/20 bg-primary/5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 shadow-sm">
-          <p className="text-foreground/80 text-sm leading-relaxed">
-            <span className="text-primary font-semibold">
-              <span>✦</span> DISPONÍVEL AGORA!
-            </span>{" "}
-            Essas peças já estão prontas para você. Escolha sua favorita e fale
-            comigo pelo WhatsApp!
-          </p>
-
+        <>
+          <div className="border-primary/20 bg-primary/5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 shadow-sm">
+            <p className="text-foreground/80 text-sm leading-relaxed">
+              <span className="text-primary font-semibold">
+                <span>✦</span> DISPONÍVEL AGORA!
+              </span>{" "}
+              Essas peças já estão prontas para você. Escolha sua favorita e
+              fale comigo pelo WhatsApp!
+            </p>
+          </div>
           {readyIndices.length > 0 && (
             <ReadyFlyerShare indices={readyIndices} />
           )}
-        </div>
+        </>
       ) : (
         <div className="flex items-center gap-2">
           <span className="text-muted text-sm">Ordenar por</span>
