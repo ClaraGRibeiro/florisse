@@ -172,7 +172,7 @@ export default function ProductFilters({
               <span className="text-primary font-semibold">
                 <span>✦</span> DISPONÍVEL AGORA!
               </span>{" "}
-              Essas peças já estão prontas para você. Escolha sua favorita e
+              Essas peças já estão prontas! Escolha e
               fale comigo pelo WhatsApp!
             </p>
           </div>
