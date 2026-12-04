@@ -19,7 +19,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 65 × 45 cm",
     price: 60,
-    quantity: 2,
+    quantity: 1,
   },
   // {
   //   name: null,
@@ -28,7 +28,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //   images: null,
   //   size: "KIT 2 peças: 65 × 45 cm",
   //   price: 60,
-  //   quantity: 2,
+  //   quantity: 1,
   // },
   {
     name: null,
@@ -37,7 +37,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 65 × 45 cm",
     price: 70,
-    quantity: 2,
+    quantity: 1,
   },
   {
     name: null,
@@ -46,7 +46,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 65 × 45 cm",
     price: 70,
-    quantity: 2,
+    quantity: 1,
   },
   {
     name: null,
@@ -55,7 +55,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 67 × 47 cm",
     price: 70,
-    quantity: 2,
+    quantity: 1,
   },
   {
     name: null,
@@ -64,7 +64,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 67 × 47 cm",
     price: 70,
-    quantity: 2,
+    quantity: 1,
   },
   {
     name: null,
@@ -73,7 +73,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 70 × 50 cm",
     price: 100,
-    quantity: 2,
+    quantity: 1,
   },
   {
     name: null,
@@ -82,7 +82,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 70 × 50 cm",
     price: 100,
-    quantity: 2,
+    quantity: 1,
   },
   // {
   //   name: null,
@@ -91,7 +91,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //   images: null,
   //   size: "KIT 2 peças: 70 × 50 cm",
   //   price: 130,
-  //   quantity: 2,
+  //   quantity: 1,
   // },
   // {
   //   name: null,
@@ -100,7 +100,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //   images: null,
   //   size: "KIT 2 peças: 70 × 50 cm",
   //   price: 130,
-  //   quantity: 2,
+  //   quantity: 1,
   // },
   {
     name: "KIT Mesa Posta Tradicional",
