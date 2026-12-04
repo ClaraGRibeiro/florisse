@@ -202,7 +202,8 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
     (WIDTH - PAD * 2 - GAP * (columns - 1)) / columns,
   );
   const innerImageWidth = cardWidth - 20;
-  const innerImageHeight = cardWidth - 20;
+  // Fotos em 5:7 (retrato) em vez de quadradas.
+  const innerImageHeight = Math.round((innerImageWidth * 7) / 5);
 
   const nameSize = columns === 3 ? 19 : 22;
   const nameChars = Math.floor((cardWidth - 28) / (nameSize * 0.55));
