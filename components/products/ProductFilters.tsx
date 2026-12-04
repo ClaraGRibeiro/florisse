@@ -168,7 +168,7 @@ export default function ProductFilters({
       {category === "Pronta Entrega" ? (
         <>
           <div className="border-primary/20 bg-primary/5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 shadow-sm">
-            <p className="text-foreground/80 text-sm leading-relaxed">
+            <p className="text-foreground/80 text-sm leading-relaxed text-center">
               <span className="text-primary font-semibold">
                 <span>✦</span> DISPONÍVEL AGORA!
               </span>{" "}
