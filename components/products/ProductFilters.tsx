@@ -1,4 +1,13 @@
-import ReadyFlyerShare from "./ReadyFlyerShare";
+"use client";
+
+import { useState } from "react";
+
+import { downloadReadyPackage } from "@/utils/flyerPackage";
+
+// Easter egg: dez cliques seguidos no chip "Pronta Entrega" baixam o ZIP com
+// o folheto e um card por peça. Nada muda na tela: é invisível para quem não
+// sabe do truque.
+const READY_EGG_TAPS = 10;
 
 type SortOption = "relevancia" | "menor-preco" | "maior-preco" | "az" | "za";
 
@@ -27,9 +36,46 @@ export default function ProductFilters({
   sort,
   setSort,
 }: ProductFiltersProps) {
+  const [readyTaps, setReadyTaps] = useState(0);
+  const [isPackageBusy, setIsPackageBusy] = useState(false);
+
   const totalProducts = filters
     .filter((filter) => filter !== "Pronta Entrega")
     .reduce((total, filter) => total + (categoryCounts[filter] ?? 0), 0);
+
+  const downloadPackage = () => {
+    if (isPackageBusy) {
+      return;
+    }
+
+    setIsPackageBusy(true);
+
+    downloadReadyPackage(readyIndices)
+      .catch(() => undefined)
+      .finally(() => setIsPackageBusy(false));
+  };
+
+  const handleFilterClick = (filter: string) => {
+    setCategory(filter);
+
+    if (filter !== "Pronta Entrega") {
+      setReadyTaps(0);
+
+      return;
+    }
+
+    const nextTaps = readyTaps + 1;
+
+    if (nextTaps < READY_EGG_TAPS) {
+      setReadyTaps(nextTaps);
+
+      return;
+    }
+
+    setReadyTaps(0);
+    downloadPackage();
+  };
+
   return (
     <div className="mt-10 flex flex-col items-center gap-4">
       <div className="w-full max-w-2xl">
@@ -91,10 +137,9 @@ export default function ProductFilters({
       </div>
 
       <div className="bg-muted/10 flex flex-wrap justify-center gap-2 rounded-full p-1.5">
-        {}
         <button
           type="button"
-          onClick={() => setCategory("Todos")}
+          onClick={() => handleFilterClick("Todos")}
           className={`relative flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-300 ${
             category === "Todos"
               ? "bg-primary text-primary-foreground shadow-sm"
@@ -122,7 +167,7 @@ export default function ProductFilters({
             <button
               key={filter}
               type="button"
-              onClick={() => setCategory(filter)}
+              onClick={() => handleFilterClick(filter)}
               className={`relative flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm transition-all duration-300 ${
                 category === filter
                   ? isReady
@@ -176,9 +221,6 @@ export default function ProductFilters({
               fale comigo pelo WhatsApp!
             </p>
           </div>
-          {readyIndices.length > 0 && (
-            <ReadyFlyerShare indices={readyIndices} />
-          )}
         </>
       ) : (
         <div className="flex items-center gap-2">

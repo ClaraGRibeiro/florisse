@@ -2,7 +2,7 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 
-import { BRAND, CITY, SLOGAN, WHATSAPP_NUMBER } from "@/data/config";
+import { BRAND, SLOGAN, WHATSAPP_NUMBER } from "@/data/config";
 import { getColorHex } from "@/lib/colors";
 import { ReadyProduct } from "@/types/product";
 import { formatColor } from "@/utils/format";
@@ -171,32 +171,6 @@ function gradientDef(id: string, hex: string[]): string {
   );
 
   return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.join("")}</linearGradient>`;
-}
-
-export function buildFlyerText(items: ReadyProduct[]): string {
-  const lines = [
-    `🧶 *Pronta entrega ${BRAND}*`,
-    "Peças já prontas, escolhidas para você",
-    "",
-  ];
-
-  items.forEach((item, index) => {
-    lines.push(
-      `${index + 1}. *${item.name}* — ${formatColor(item.readyColor)}`,
-    );
-    lines.push(
-      `   ${item.readySize} · ${item.readyQuantity} ${
-        item.readyQuantity > 1 ? "disponíveis" : "disponível"
-      } · ${formatPrice(item.readyPrice)}`,
-    );
-  });
-
-  lines.push("");
-  lines.push(`📎 Me chama no WhatsApp: ${WHATSAPP_NUMBER}`);
-  lines.push(`📍 ${CITY}`);
-  lines.push(SLOGAN);
-
-  return lines.join("\n");
 }
 
 export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
@@ -405,6 +379,163 @@ export async function buildFlyerPng(items: ReadyProduct[]): Promise<Buffer> {
   const svg = await buildFlyerSvg(items);
 
   return sharp(Buffer.from(svg))
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
+}
+
+// Card avulso: o mesmo card do folheto, escalado para ocupar uma imagem
+// inteira (1080 px de largura), para postar peça por peça.
+const CARD_MARGIN = 18;
+const CARD_SCALE = (WIDTH - CARD_MARGIN * 2) / 496; // 496 = card do folheto em 2 colunas
+
+function scale(value: number): number {
+  return Math.round(value * CARD_SCALE);
+}
+
+export async function buildCardSvg(
+  item: ReadyProduct,
+  options: { height?: number } = {},
+): Promise<string> {
+  const cardWidth = WIDTH - CARD_MARGIN * 2;
+  const inset = scale(10);
+  const innerImageWidth = cardWidth - inset * 2;
+
+  const spacing = {
+    imageGap: scale(24),
+    nameOffset: scale(24),
+    nameLineStep: scale(22),
+    nameSizeGap: scale(26),
+    sizeLineStep: scale(22),
+    sizeColorGap: scale(24),
+    colorPillGap: scale(16),
+    pillHeight: scale(32),
+    bottomPad: scale(12),
+  };
+
+  const nameSize = scale(22);
+  const sizeMetaSize = scale(17);
+  const colorMetaSize = scale(15);
+  const priceSize = scale(24);
+  const qtySize = scale(17);
+  const dotRadius = scale(11);
+
+  const nameLines = wrapText(
+    item.name,
+    Math.floor((cardWidth - scale(28)) / (nameSize * 0.55)),
+    2,
+  );
+  const sizeLines = wrapSizeText(
+    item.readySize,
+    Math.floor((cardWidth - scale(28)) / (sizeMetaSize * 0.55)),
+  );
+
+  const textStrip =
+    spacing.nameOffset +
+    (nameLines.length - 1) * spacing.nameLineStep +
+    spacing.nameSizeGap +
+    (sizeLines.length - 1) * spacing.sizeLineStep +
+    spacing.sizeColorGap +
+    spacing.colorPillGap +
+    spacing.pillHeight +
+    spacing.bottomPad;
+
+  const innerImageHeight = options.height
+    ? options.height - CARD_MARGIN * 2 - spacing.imageGap - textStrip
+    : Math.round(innerImageWidth * IMAGE_RATIO);
+  const cardHeight = innerImageHeight + spacing.imageGap + textStrip;
+  const totalHeight = cardHeight + CARD_MARGIN * 2;
+
+  const colorHex = getColorHex(item.readyColor);
+  const gradientId = "card-grad";
+  const clipId = "card-clip";
+  const image = item.images[item.readyColor]?.[0]?.url;
+  const thumbnail = image
+    ? await loadThumbnail(image, innerImageWidth, innerImageHeight)
+    : null;
+
+  const price = formatPrice(item.readyPrice);
+  const priceWidth = Math.round(price.length * (priceSize * 0.55) + scale(26));
+  const qtyLabel = item.readyQuantity > 1 ? "disponíveis" : "disponível";
+  const qtyText = `${item.readyQuantity} ${qtyLabel}`;
+  const qtyWidth = Math.round(qtyText.length * (qtySize * 0.5) + scale(24));
+  const qtyFits = priceWidth + qtyWidth + scale(12) <= cardWidth - scale(24);
+
+  const x = CARD_MARGIN;
+  const y = CARD_MARGIN;
+  const textTop = y + innerImageHeight + spacing.imageGap;
+  const sizeBaseline =
+    textTop +
+    spacing.nameOffset +
+    (nameLines.length - 1) * spacing.nameLineStep +
+    spacing.nameSizeGap;
+  const colorBaseline =
+    sizeBaseline +
+    (sizeLines.length - 1) * spacing.sizeLineStep +
+    spacing.sizeColorGap;
+  const dotCenterX = x + scale(14) + dotRadius;
+  const dotCenterY = colorBaseline - scale(6);
+  const pillTop = y + cardHeight - spacing.pillHeight - spacing.bottomPad;
+  const pillBaseline = pillTop + spacing.pillHeight / 2 + scale(5);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${totalHeight}" viewBox="0 0 ${WIDTH} ${totalHeight}">
+  <defs>
+    ${gradientDef(gradientId, colorHex)}
+    <clipPath id="${clipId}"><rect x="${x + inset}" y="${y + inset}" width="${innerImageWidth}" height="${innerImageHeight}" rx="${scale(16)}"/></clipPath>
+  </defs>
+
+  <rect width="${WIDTH}" height="${totalHeight}" fill="${PALETTE.background}"/>
+  <circle cx="${WIDTH - 90}" cy="${totalHeight - 90}" r="150" fill="${PALETTE.secondary}" opacity="0.12"/>
+  <circle cx="90" cy="90" r="120" fill="${PALETTE.primary}" opacity="0.1"/>
+
+  <rect x="${x}" y="${y}" width="${cardWidth}" height="${cardHeight}" rx="${scale(18)}" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+
+  ${
+    thumbnail
+      ? `<image href="${thumbnail}" x="${x + inset}" y="${y + inset}" width="${innerImageWidth}" height="${innerImageHeight}" clip-path="url(#${clipId})"/>`
+      : `<rect x="${x + inset}" y="${y + inset}" width="${innerImageWidth}" height="${innerImageHeight}" rx="${scale(16)}" fill="url(#${gradientId})"/>`
+  }
+
+  ${nameLines
+    .map(
+      (line, lineIndex) =>
+        `<text x="${x + scale(14)}" y="${textTop + spacing.nameOffset + lineIndex * spacing.nameLineStep}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+    )
+    .join("")}
+
+  ${sizeLines
+    .map(
+      (line, lineIndex) =>
+        `<text x="${x + scale(14)}" y="${sizeBaseline + lineIndex * spacing.sizeLineStep}" font-family="${SANS}" font-size="${sizeMetaSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+    )
+    .join("")}
+
+  <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius + scale(2)}" fill="none" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius}" fill="url(#${gradientId})" stroke="${PALETTE.background}" stroke-width="2"/>
+  <text x="${x + scale(14) + dotRadius * 2 + scale(10)}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorMetaSize}" fill="${PALETTE.muted}">${escapeXml(formatColor(item.readyColor))}</text>
+
+  <rect x="${x + scale(12)}" y="${pillTop}" width="${priceWidth}" height="${spacing.pillHeight}" rx="${scale(12)}" fill="${PALETTE.primary}"/>
+  <text x="${x + scale(12) + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="600" fill="#ffffff">${escapeXml(price)}</text>
+
+  ${
+    qtyFits
+      ? `<rect x="${x + cardWidth - scale(12) - qtyWidth}" y="${pillTop}" width="${qtyWidth}" height="${spacing.pillHeight}" rx="${scale(12)}" fill="${PALETTE.secondary}"/>
+  <text x="${x + cardWidth - scale(12) - qtyWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SANS}" font-size="${qtySize}" font-weight="600" fill="#ffffff">${escapeXml(qtyText)}</text>`
+      : `<text x="${x + cardWidth - scale(14)}" y="${pillBaseline}" text-anchor="end" font-family="${SANS}" font-size="${scale(14)}" font-weight="600" fill="${PALETTE.secondary}">${escapeXml(qtyText)}</text>`
+  }
+</svg>`;
+}
+
+export async function buildCardImage(
+  item: ReadyProduct,
+  options: { height?: number; format?: "png" | "jpeg" } = {},
+): Promise<Buffer> {
+  const svg = Buffer.from(await buildCardSvg(item, options));
+
+  if (options.format === "jpeg") {
+    return sharp(svg).jpeg({ quality: 92 }).toBuffer();
+  }
+
+  return sharp(svg)
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
 }

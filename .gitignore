@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# artefatos do comando de cards (npm run cards)
+/cards-*.zip
+/cards-pronta-entrega/

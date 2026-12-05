@@ -1,6 +1,13 @@
-import { buildFlyerPng, buildFlyerSvg, buildFlyerText } from "@/lib/flyer";
+import { buildCardSvg, buildFlyerSvg } from "@/lib/flyer";
 import { getReadyProducts } from "@/lib/products";
+import { formatPath } from "@/utils/format";
 
+/**
+ * Easter egg do filtro "Pronta Entrega" (10 cliques no chip): entrega em JSON
+ * o folheto e um card por peça pronta. O navegador rasteriza cada SVG e monta
+ * o ZIP — assim a tipografia usa as fontes do dispositivo, já que servidores
+ * como a Vercel não têm fontes instaladas (o texto viraria □□□□).
+ */
 export async function GET(request: Request) {
   const url = new URL(request.url);
 
@@ -36,32 +43,21 @@ export async function GET(request: Request) {
     );
   }
 
-  const format = url.searchParams.get("format") ?? "png";
+  const cards = await Promise.all(
+    items.map(async (item) => ({
+      name: `${formatPath(`${item.name}-${item.readyColor}`)}.jpg`,
+      svg: await buildCardSvg(item),
+    })),
+  );
 
-  if (format === "svg") {
-    return new Response(await buildFlyerSvg(items), {
-      headers: {
-        "Content-Type": "image/svg+xml",
-        "Cache-Control": "public, max-age=300",
-      },
-    });
-  }
-
-  if (format === "text") {
-    return Response.json({
-      text: buildFlyerText(items),
+  return Response.json(
+    {
       count: items.length,
-    });
-  }
-
-  const png = await buildFlyerPng(items);
-
-  return new Response(new Uint8Array(png), {
-    headers: {
-      "Content-Type": "image/png",
-      "Content-Disposition":
-        'attachment; filename="folheto-florisse-croche.png"',
-      "Cache-Control": "public, max-age=300",
+      folhetoSvg: await buildFlyerSvg(items),
+      cards,
     },
-  });
+    {
+      headers: { "Cache-Control": "private, max-age=60" },
+    },
+  );
 }
