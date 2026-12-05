@@ -90,7 +90,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //   color: "telha-bege",
   //   images: null,
   //   size: "KIT 2 peças: 70 × 50 cm",
-  //   price: 130,
+  //   price: 150,
   //   quantity: 1,
   // },
   // {
@@ -99,7 +99,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //   color: "verde militar-bege",
   //   images: null,
   //   size: "KIT 2 peças: 70 × 50 cm",
-  //   price: 130,
+  //   price: 150,
   //   quantity: 1,
   // },
   {

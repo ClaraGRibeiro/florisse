@@ -425,28 +425,28 @@ const rugs = [
     sizes: [
       {
         label: "70 × 50 cm",
-        price: 65,
+        price: 75,
         sales: 0,
       },
       {
         label: "100 × 50 cm",
-        price: 130,
+        price: 150,
         sales: 0,
       },
       {
         label: "120 × 50 cm",
-        price: 160,
+        price: 185,
         sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (130 + 130) * DISCOUNT,
-        noDiscount: 130 + 130,
+        price: (150 + 150) * DISCOUNT,
+        noDiscount: 150 + 150,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (65 + 65 + 160) * DISCOUNT,
-        noDiscount: 65 + 65 + 160,
+        price: (75 + 75 + 185) * DISCOUNT,
+        noDiscount: 75 + 75 + 185,
       },
     ],
 
