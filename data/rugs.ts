@@ -83,7 +83,8 @@ const rugs = [
       },
     ],
 
-    colors: ["malva"
+    colors: [
+      "malva",
       // , "verde militar"
     ],
 
@@ -450,9 +451,7 @@ const rugs = [
       },
     ],
 
-    colors: ["telha-bege"
-      // , "verde militar-bege"
-    ],
+    colors: ["telha-bege", "verde militar-bege"],
 
     images: {
       "telha-bege": [
@@ -465,16 +464,16 @@ const rugs = [
           alt: "76 × 53 cm",
         },
       ],
-      // "verde militar-bege": [
-      //   {
-      //     url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
-      //     alt: "70 × 50 cm",
-      //   },
-      //   {
-      //     url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
-      //     alt: "70 × 50 cm",
-      //   },
-      // ],
+      "verde militar-bege": [
+        {
+          url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
+          alt: "70 × 50 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
+          alt: "70 × 50 cm",
+        },
+      ],
     },
   },
 
