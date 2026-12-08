@@ -5,6 +5,7 @@ import { Product, ReadyProduct } from "@/types/product";
 
 import { ProductCard } from "../products/ProductCard";
 import ProductFilters from "../products/ProductFilters";
+import ReadyShareModal, { ReadyShareItem } from "../products/ReadyShareModal";
 
 type SortOption = "relevancia" | "menor-preco" | "maior-preco" | "az" | "za";
 
@@ -100,12 +101,18 @@ export default function Products({
 
   const filteredProducts = categoryProducts.filter(matchesSearch);
 
-  const readyIndices =
+  const readyShareItems: ReadyShareItem[] =
     category === "Pronta Entrega"
       ? readyProducts
           .map((product, index) => ({ product, index }))
           .filter(({ product }) => matchesSearch(product))
-          .map(({ index }) => index)
+          .map(({ product, index }) => ({
+            index,
+            name: product.name,
+            color: product.readyColor,
+            image: product.images[product.readyColor]?.[0]?.url,
+            alt: product.images[product.readyColor]?.[0]?.alt,
+          }))
       : [];
 
   const sortedProducts = 
@@ -182,7 +189,6 @@ export default function Products({
           window.history.replaceState({}, "", url);
         }}
         resultCount={filteredProducts.length}
-        readyIndices={readyIndices}
         sort={sort}
         setSort={setSort}
       />
@@ -222,6 +228,10 @@ export default function Products({
             Em breve teremos novidades por aqui.
           </p>
         </div>
+      )}
+
+      {category === "Pronta Entrega" && readyShareItems.length > 0 && (
+        <ReadyShareModal items={readyShareItems} />
       )}
     </motion.section>
   );

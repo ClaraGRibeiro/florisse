@@ -1,0 +1,190 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { FaCheck, FaDownload, FaMinus, FaTimes } from "react-icons/fa";
+
+import ImageWithFallback from "@/components/ui/ImageWithFallback";
+import { useModalAccessibility } from "@/hooks/useModalAccessibility";
+import { downloadReadyPackage } from "@/utils/flyerPackage";
+import { formatColor } from "@/utils/format";
+
+export type ReadyShareItem = {
+  index: number;
+  name: string;
+  color: string;
+  image?: string;
+  alt?: string;
+};
+
+type ReadyShareModalProps = {
+  items: ReadyShareItem[];
+};
+
+/**
+ * Frase discreta no fim da seção de produtos (só em "Pronta Entrega"): abre
+ * uma janela em formato de galeria para escolher quais peças entram no folheto.
+ * O ZIP sai com o folheto + um card avulso por peça marcada.
+ */
+export default function ReadyShareModal({ items }: ReadyShareModalProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [excluded, setExcluded] = useState<Record<number, boolean>>({});
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const { dialogRef } = useModalAccessibility({
+    isOpen,
+    onClose: () => setIsOpen(false),
+  });
+
+  const includedItems = items.filter((item) => excluded[item.index] !== true);
+
+  const toggleItem = (index: number) => {
+    setExcluded((current) => ({ ...current, [index]: !current[index] }));
+  };
+
+  const download = () => {
+    if (isDownloading || includedItems.length === 0) {
+      return;
+    }
+
+    setIsDownloading(true);
+
+    downloadReadyPackage(includedItems.map((item) => item.index))
+      .catch(() => undefined)
+      .finally(() => {
+        setIsDownloading(false);
+        setIsOpen(false);
+      });
+  };
+
+  return (
+    <>
+      <p className="text-muted mt-8 text-center text-xs">
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="text-muted hover:text-primary cursor-pointer transition-colors underline decoration-dotted underline-offset-4"
+        >
+          montar o folheto com estas {items.length} peças
+        </button>
+      </p>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsOpen(false)}
+            className="bg-foreground/40 fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Escolher as peças do folheto"
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              onClick={(event) => event.stopPropagation()}
+              className="border-background bg-background w-full max-w-2xl flex flex-col gap-5 rounded-2xl border p-6 shadow-xl"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-foreground font-serif text-xl font-semibold">
+                    Folheto das peças prontas
+                  </h3>
+
+                  <p className="text-muted mt-1 text-xs">
+                    Clique na peça para tirar ela do folheto.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Fechar"
+                  className="text-muted hover:text-foreground flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors"
+                >
+                  <FaTimes aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="max-h-[62vh] overflow-y-auto">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {items.map((item) => {
+                    const isIncluded = excluded[item.index] !== true;
+                    const label = `${item.name} ${formatColor(item.color)}`;
+
+                    return (
+                      <button
+                        key={item.index}
+                        type="button"
+                        onClick={() => toggleItem(item.index)}
+                        aria-pressed={isIncluded}
+                        aria-label={
+                          isIncluded
+                            ? `Remover ${label} do folheto`
+                            : `Incluir ${label} no folheto`
+                        }
+                        className="group relative block"
+                      >
+                        <div
+                          className={`bg-muted/20 relative aspect-[4/5] overflow-hidden rounded-2xl transition-opacity duration-300 ${
+                            isIncluded ? "opacity-100" : "opacity-40"
+                          }`}
+                        >
+                          <ImageWithFallback
+                            src={item.image}
+                            alt={item.alt || label}
+                            fill
+                            sizes="(max-width: 767px) 45vw, 30vw"
+                            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+
+                          <span className="bg-muted/60 absolute bottom-3 left-3 rounded-full px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-sm">
+                            {item.name}
+                          </span>
+
+                          <span
+                            aria-hidden="true"
+                            className={`absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full text-xs shadow-sm ${
+                              isIncluded
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-background/80 text-muted"
+                            }`}
+                          >
+                            {isIncluded ? <FaCheck /> : <FaMinus />}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-muted text-xs">
+                  {includedItems.length} de {items.length} peças no folheto
+                </p>
+
+                <button
+                  type="button"
+                  onClick={download}
+                  disabled={isDownloading || includedItems.length === 0}
+                  className="bg-primary text-primary-foreground flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <FaDownload aria-hidden="true" />
+
+                  {isDownloading ? "Gerando…" : "Baixar ZIP"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

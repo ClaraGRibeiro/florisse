@@ -1,14 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
-import { downloadReadyPackage } from "@/utils/flyerPackage";
-
-// Easter egg: dez cliques seguidos no chip "Pronta Entrega" baixam o ZIP com
-// o folheto e um card por peça. Nada muda na tela: é invisível para quem não
-// sabe do truque.
-const READY_EGG_TAPS = 10;
-
 type SortOption = "relevancia" | "menor-preco" | "maior-preco" | "az" | "za";
 
 type ProductFiltersProps = {
@@ -19,7 +10,6 @@ type ProductFiltersProps = {
   search: string;
   setSearch: (search: string) => void;
   resultCount: number;
-  readyIndices: number[];
   sort: SortOption;
   setSort: (sort: SortOption) => void;
 };
@@ -32,48 +22,15 @@ export default function ProductFilters({
   search,
   setSearch,
   resultCount,
-  readyIndices,
   sort,
   setSort,
 }: ProductFiltersProps) {
-  const [readyTaps, setReadyTaps] = useState(0);
-  const [isPackageBusy, setIsPackageBusy] = useState(false);
-
   const totalProducts = filters
     .filter((filter) => filter !== "Pronta Entrega")
     .reduce((total, filter) => total + (categoryCounts[filter] ?? 0), 0);
 
-  const downloadPackage = () => {
-    if (isPackageBusy) {
-      return;
-    }
-
-    setIsPackageBusy(true);
-
-    downloadReadyPackage(readyIndices)
-      .catch(() => undefined)
-      .finally(() => setIsPackageBusy(false));
-  };
-
   const handleFilterClick = (filter: string) => {
     setCategory(filter);
-
-    if (filter !== "Pronta Entrega") {
-      setReadyTaps(0);
-
-      return;
-    }
-
-    const nextTaps = readyTaps + 1;
-
-    if (nextTaps < READY_EGG_TAPS) {
-      setReadyTaps(nextTaps);
-
-      return;
-    }
-
-    setReadyTaps(0);
-    downloadPackage();
   };
 
   return (

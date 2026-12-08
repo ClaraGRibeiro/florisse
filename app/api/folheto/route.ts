@@ -3,10 +3,11 @@ import { getReadyProducts } from "@/lib/products";
 import { formatPath } from "@/utils/format";
 
 /**
- * Easter egg do filtro "Pronta Entrega" (10 cliques no chip): entrega em JSON
- * o folheto e um card por peça pronta. O navegador rasteriza cada SVG e monta
- * o ZIP — assim a tipografia usa as fontes do dispositivo, já que servidores
- * como a Vercel não têm fontes instaladas (o texto viraria □□□□).
+ * Entrega em JSON o folheto e um card por peça pronta. O navegador rasteriza
+ * cada SVG e monta o ZIP — assim a tipografia usa as fontes do dispositivo, já
+ * que servidores como a Vercel não têm fontes instaladas (o texto viraria □□□□).
+ *
+ * `itens`: índices da lista de peças prontas (vazio = todas).
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
