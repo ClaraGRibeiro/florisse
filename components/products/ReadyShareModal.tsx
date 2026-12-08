@@ -63,9 +63,9 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="text-muted hover:text-primary cursor-pointer transition-colors underline decoration-dotted underline-offset-4"
+          className="text-muted hover:text-primary cursor-pointer transition-colors"
         >
-          Montar o folheto com estas {items.length} peças
+          Baixar o folheto
         </button>
       </p>
 
