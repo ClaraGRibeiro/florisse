@@ -1,11 +1,14 @@
-import { createZip } from "./zip";
+import { createPdf, type PdfImage } from "./pdf";
 
 /**
  * O servidor entrega os SVGs e o navegador transforma cada um em JPEG.
  * Assim a tipografia usa as fontes do dispositivo: servidores como a Vercel
  * não têm fontes instaladas, e o texto viraria □□□□.
+ *
+ * O SVG vem declarado em 2× o tamanho do desenho (2160 px de largura), então o
+ * raster sai em ~260 dpi numa página de largura A4: aguenta o zoom sem pixelar.
  */
-async function rasterizeSvg(svg: string): Promise<Uint8Array<ArrayBuffer>> {
+async function rasterizeSvg(svg: string): Promise<PdfImage> {
   const objectUrl = URL.createObjectURL(
     new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
   );
@@ -15,7 +18,8 @@ async function rasterizeSvg(svg: string): Promise<Uint8Array<ArrayBuffer>> {
       const element = new Image();
 
       element.onload = () => resolve(element);
-      element.onerror = () => reject(new Error("Falha ao renderizar a imagem."));
+      element.onerror = () =>
+        reject(new Error("Falha ao renderizar a imagem."));
       element.src = objectUrl;
     });
 
@@ -32,68 +36,101 @@ async function rasterizeSvg(svg: string): Promise<Uint8Array<ArrayBuffer>> {
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
     const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/jpeg", 0.92);
+      canvas.toBlob(resolve, "image/jpeg", 0.85);
     });
 
     if (!blob) {
       throw new Error("Falha ao converter a imagem.");
     }
 
-    return new Uint8Array(await blob.arrayBuffer());
+    return {
+      data: new Uint8Array(await blob.arrayBuffer()),
+      width: canvas.width,
+      height: canvas.height,
+    };
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
 }
 
-type PackageResponse = {
+type FolhetoResponse = {
   count: number;
+  indexes: number[];
   folhetoSvg: string;
-  cards: { name: string; svg: string }[];
 };
 
+type CardResponse = {
+  name: string;
+  svg: string;
+};
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Falha ao gerar o folheto.");
+  }
+
+  return (await response.json()) as T;
+}
+
 /**
- * Baixa o folheto + um card por peça pronta e entrega tudo num ZIP.
+ * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: primeira
+ * página o folheto, páginas seguintes um card por peça.
  * `indices` são os índices da lista de peças prontas (vazio = todas).
  */
-export async function downloadReadyPackage(indices: number[]): Promise<number> {
+export async function downloadReadyPackage(
+  indices: number[],
+  onProgress?: (pages: number, total: number) => void,
+): Promise<number> {
   const query = new URLSearchParams();
 
   if (indices.length > 0) {
     query.set("itens", indices.join(","));
   }
 
-  const response = await fetch(
+  const folheto = await fetchJson<FolhetoResponse>(
     `/api/folheto${query.size > 0 ? `?${query.toString()}` : ""}`,
   );
 
-  if (!response.ok) {
-    throw new Error("Falha ao gerar o pacote de imagens.");
-  }
-
-  const data = (await response.json()) as PackageResponse;
-
-  const entries = [
-    {
-      name: "folheto-pronta-entrega.jpg",
-      data: await rasterizeSvg(data.folhetoSvg),
-    },
-  ];
-
-  for (const card of data.cards) {
-    entries.push({ name: card.name, data: await rasterizeSvg(card.svg) });
-  }
-
-  const zip = createZip(entries);
-  const objectUrl = URL.createObjectURL(
-    new Blob([zip], { type: "application/zip" }),
+  const cards = await Promise.all(
+    folheto.indexes.map((index) =>
+      fetchJson<CardResponse>(`/api/folheto/card?item=${index}`).then(
+        (card) => card.svg,
+      ),
+    ),
   );
+
+  const svgs = [folheto.folhetoSvg, ...cards];
+
+  const total = svgs.length;
+  const images: PdfImage[] = new Array(total);
+
+  // Poucas páginas por vez: cada raster de 2160 px ocupa bastante memória.
+  const concurrency = Math.min(3, total);
+  let next = 0;
+  let done = 0;
+
+  const workers = Array.from({ length: concurrency }, async () => {
+    while (next < total) {
+      const index = next++;
+      images[index] = await rasterizeSvg(svgs[index]);
+      done += 1;
+      onProgress?.(done, total);
+    }
+  });
+
+  await Promise.all(workers);
+
+  const pdf = createPdf(images);
+  const objectUrl = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
 
   const anchor = document.createElement("a");
   anchor.href = objectUrl;
-  anchor.download = "cards-pronta-entrega.zip";
+  anchor.download = "folheto-pronta-entrega.pdf";
   anchor.click();
 
   URL.revokeObjectURL(objectUrl);
 
-  return entries.length;
+  return images.length;
 }

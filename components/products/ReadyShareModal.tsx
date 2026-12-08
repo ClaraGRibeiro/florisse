@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaCheck, FaDownload, FaMinus, FaTimes } from "react-icons/fa";
+import { FaCheck, FaFilePdf, FaMinus, FaTimes } from "react-icons/fa";
 
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
@@ -24,12 +24,14 @@ type ReadyShareModalProps = {
 /**
  * Frase discreta no fim da seção de produtos (só em "Pronta Entrega"): abre
  * uma janela em formato de galeria para escolher quais peças entram no folheto.
- * O ZIP sai com o folheto + um card avulso por peça marcada.
+ * O download é um PDF: folheto na primeira página, um card por peça nas
+ * páginas seguintes.
  */
 export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [excluded, setExcluded] = useState<Record<number, boolean>>({});
   const [isDownloading, setIsDownloading] = useState(false);
+  const [progress, setProgress] = useState("");
 
   const { dialogRef } = useModalAccessibility({
     isOpen,
@@ -48,8 +50,12 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
     }
 
     setIsDownloading(true);
+    setProgress("");
 
-    downloadReadyPackage(includedItems.map((item) => item.index))
+    downloadReadyPackage(
+      includedItems.map((item) => item.index),
+      (pages, total) => setProgress(`${pages} de ${total}`),
+    )
       .catch(() => undefined)
       .finally(() => {
         setIsDownloading(false);
@@ -65,7 +71,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
           onClick={() => setIsOpen(true)}
           className="text-muted hover:text-primary cursor-pointer transition-colors"
         >
-          Baixar o folheto
+          Baixar folheto digital
         </button>
       </p>
 
@@ -167,7 +173,8 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
 
               <div className="flex items-center justify-between gap-3">
                 <p className="text-muted text-xs">
-                  {includedItems.length} de {items.length} peças no folheto
+                  {includedItems.length} peças · {includedItems.length + 1}{" "}
+                  páginas
                 </p>
 
                 <button
@@ -176,9 +183,13 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
                   disabled={isDownloading || includedItems.length === 0}
                   className="bg-primary text-primary-foreground flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <FaDownload aria-hidden="true" />
+                  <FaFilePdf aria-hidden="true" />
 
-                  {isDownloading ? "Gerando…" : "Baixar ZIP"}
+                  {isDownloading
+                    ? progress
+                      ? `Gerando… ${progress}`
+                      : "Gerando…"
+                    : "Baixar PDF"}
                 </button>
               </div>
             </motion.div>

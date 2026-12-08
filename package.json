@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "cards": "tsx scripts/cards.ts"
+    "lint": "eslint"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",
@@ -29,7 +28,6 @@
     "prettier": "^3.9.8",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

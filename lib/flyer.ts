@@ -8,6 +8,10 @@ import { ReadyProduct } from "@/types/product";
 import { formatColor } from "@/utils/format";
 
 const WIDTH = 1080;
+// O SVG desenhado em 1080 é rasterizado em 2× (2160 px) para o PDF: as fotos
+// precisam ser embutidas em 2× o tamanho de exibição, senão o zoom não teria
+// detalhe real — só pixels interpolados.
+const DETAIL_SCALE = 2;
 const PAD = 36;
 const GAP = 16;
 const HEADER_HEIGHT = 150;
@@ -200,7 +204,11 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
 
       const image = item.images[item.readyColor]?.[0]?.url;
       const thumbnail = image
-        ? await loadThumbnail(image, innerImageWidth, innerImageHeight)
+        ? await loadThumbnail(
+            image,
+            innerImageWidth * DETAIL_SCALE,
+            innerImageHeight * DETAIL_SCALE,
+          )
         : null;
 
       const colorText = formatColor(item.readyColor);
@@ -221,7 +229,11 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
     }),
   );
 
-  const logo = await loadThumbnail("/logo.webp", 80, 80);
+  const logo = await loadThumbnail(
+    "/logo.webp",
+    80 * DETAIL_SCALE,
+    80 * DETAIL_SCALE,
+  );
 
   const rows = Math.max(1, Math.ceil(prepared.length / columns));
 
@@ -343,7 +355,7 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
   const footerWidth = Math.round(footerText.length * 9.4 + 44);
   const footerTop = HEADER_HEIGHT + gridHeight + 22;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * DETAIL_SCALE}" height="${height * DETAIL_SCALE}" viewBox="0 0 ${WIDTH} ${height}">
   <defs>${defs.join("")}</defs>
 
   <rect width="${WIDTH}" height="${height}" fill="${PALETTE.background}"/>
@@ -375,14 +387,6 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
 </svg>`;
 }
 
-export async function buildFlyerPng(items: ReadyProduct[]): Promise<Buffer> {
-  const svg = await buildFlyerSvg(items);
-
-  return sharp(Buffer.from(svg))
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
-    .toBuffer();
-}
-
 // Card avulso: o mesmo card do folheto, escalado para ocupar uma imagem
 // inteira (1080 px de largura), para postar peça por peça.
 const CARD_MARGIN = 18;
@@ -392,10 +396,7 @@ function scale(value: number): number {
   return Math.round(value * CARD_SCALE);
 }
 
-export async function buildCardSvg(
-  item: ReadyProduct,
-  options: { height?: number } = {},
-): Promise<string> {
+export async function buildCardSvg(item: ReadyProduct): Promise<string> {
   const cardWidth = WIDTH - CARD_MARGIN * 2;
   const inset = scale(10);
   const innerImageWidth = cardWidth - inset * 2;
@@ -439,9 +440,7 @@ export async function buildCardSvg(
     spacing.pillHeight +
     spacing.bottomPad;
 
-  const innerImageHeight = options.height
-    ? options.height - CARD_MARGIN * 2 - spacing.imageGap - textStrip
-    : Math.round(innerImageWidth * IMAGE_RATIO);
+  const innerImageHeight = Math.round(innerImageWidth * IMAGE_RATIO);
   const cardHeight = innerImageHeight + spacing.imageGap + textStrip;
   const totalHeight = cardHeight + CARD_MARGIN * 2;
 
@@ -450,7 +449,11 @@ export async function buildCardSvg(
   const clipId = "card-clip";
   const image = item.images[item.readyColor]?.[0]?.url;
   const thumbnail = image
-    ? await loadThumbnail(image, innerImageWidth, innerImageHeight)
+    ? await loadThumbnail(
+        image,
+        innerImageWidth * DETAIL_SCALE,
+        innerImageHeight * DETAIL_SCALE,
+      )
     : null;
 
   const price = formatPrice(item.readyPrice);
@@ -477,7 +480,7 @@ export async function buildCardSvg(
   const pillTop = y + cardHeight - spacing.pillHeight - spacing.bottomPad;
   const pillBaseline = pillTop + spacing.pillHeight / 2 + scale(5);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${totalHeight}" viewBox="0 0 ${WIDTH} ${totalHeight}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * DETAIL_SCALE}" height="${totalHeight * DETAIL_SCALE}" viewBox="0 0 ${WIDTH} ${totalHeight}">
   <defs>
     ${gradientDef(gradientId, colorHex)}
     <clipPath id="${clipId}"><rect x="${x + inset}" y="${y + inset}" width="${innerImageWidth}" height="${innerImageHeight}" rx="${scale(16)}"/></clipPath>
@@ -525,17 +528,3 @@ export async function buildCardSvg(
 </svg>`;
 }
 
-export async function buildCardImage(
-  item: ReadyProduct,
-  options: { height?: number; format?: "png" | "jpeg" } = {},
-): Promise<Buffer> {
-  const svg = Buffer.from(await buildCardSvg(item, options));
-
-  if (options.format === "jpeg") {
-    return sharp(svg).jpeg({ quality: 92 }).toBuffer();
-  }
-
-  return sharp(svg)
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
-    .toBuffer();
-}
