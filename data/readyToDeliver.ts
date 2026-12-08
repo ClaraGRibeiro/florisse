@@ -133,7 +133,7 @@ const readyToDeliver: ReadyToDeliver[] = [
       ],
     },
     size: "KIT 2 peças: 70 × 50 cm",
-    price: 140,
+    price: 130,
     quantity: 1,
   },
   {
@@ -153,7 +153,7 @@ const readyToDeliver: ReadyToDeliver[] = [
       ],
     },
     size: "KIT 2 peças: 70 × 50 cm",
-    price: 140,
+    price: 130,
     quantity: 1,
   },
   {
