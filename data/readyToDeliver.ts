@@ -16,7 +16,18 @@ const readyToDeliver: ReadyToDeliver[] = [
     name: null,
     productId: "tapete-cleo",
     color: "malva",
-    images: null,
+    images: {
+      malva: [
+        {
+          url: "/products/rugs/tapete-cleo/malva-2.jpg",
+          alt: "KIT 2 peças: 65 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-cleo/malva.jpg",
+          alt: "KIT 2 peças: 65 × 45 cm",
+        },
+      ],
+    },
     size: "KIT 2 peças: 65 × 45 cm",
     price: 60,
     quantity: 1,
@@ -52,7 +63,18 @@ const readyToDeliver: ReadyToDeliver[] = [
     name: null,
     productId: "tapete-nina",
     color: "preto-vermelho",
-    images: null,
+    images: {
+      "preto-vermelho": [
+        {
+          url: "/products/rugs/tapete-nina/preto-vermelho-2.jpg",
+          alt: "67 × 47 cm",
+        },
+        {
+          url: "/products/rugs/tapete-nina/preto-vermelho.jpg",
+          alt: "67 × 47 cm",
+        },
+      ],
+    },
     size: "KIT 2 peças: 67 × 47 cm",
     price: 70,
     quantity: 1,
@@ -88,7 +110,18 @@ const readyToDeliver: ReadyToDeliver[] = [
     name: null,
     productId: "tapete-aline",
     color: "telha-bege",
-    images: null,
+    images: {
+      "telha-bege": [
+        {
+          url: "/products/rugs/tapete-aline/telha-bege-4.jpg",
+          alt: "70 × 50 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/telha-bege-3.jpg",
+          alt: "70 × 50 cm",
+        },
+      ],
+    },
     size: "KIT 2 peças: 70 × 50 cm",
     price: 140,
     quantity: 1,
@@ -97,7 +130,18 @@ const readyToDeliver: ReadyToDeliver[] = [
     name: null,
     productId: "tapete-aline",
     color: "verde militar-bege",
-    images: null,
+    images: {
+      "verde militar-bege": [
+        {
+          url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
+          alt: "70 × 50 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
+          alt: "70 × 50 cm",
+        },
+      ],
+    },
     size: "KIT 2 peças: 70 × 50 cm",
     price: 140,
     quantity: 1,
