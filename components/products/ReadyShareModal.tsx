@@ -65,7 +65,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
           onClick={() => setIsOpen(true)}
           className="text-muted hover:text-primary cursor-pointer transition-colors underline decoration-dotted underline-offset-4"
         >
-          montar o folheto com estas {items.length} peças
+          Montar o folheto com estas {items.length} peças
         </button>
       </p>
 
