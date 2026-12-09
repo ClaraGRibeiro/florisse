@@ -122,7 +122,7 @@ const rugs = [
       {
         label: "65 × 45 cm",
         price: 40,
-        sales: 0,
+        sales: 2,
       },
       {
         label: "100 × 45 cm",
@@ -181,7 +181,7 @@ const rugs = [
       {
         label: "65 × 45 cm",
         price: 40,
-        sales: 1,
+        sales: 5,
       },
       {
         label: "100 × 45 cm",
@@ -420,7 +420,7 @@ const rugs = [
       {
         label: "70 × 50 cm",
         price: 75,
-        sales: 0,
+        sales: 4,
       },
       {
         label: "100 × 50 cm",

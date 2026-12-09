@@ -54,47 +54,9 @@ const readyToDeliver: ReadyToDeliver[] = [
   {
     name: null,
     productId: "tapete-cris",
-    color: "bordo",
-    images: null,
-    size: "KIT 2 peças: 65 × 45 cm",
-    price: 70,
-    quantity: 1,
-  },
-  {
-    name: null,
-    productId: "tapete-cris",
     color: "cinza",
     images: null,
     size: "KIT 2 peças: 65 × 45 cm",
-    price: 70,
-    quantity: 1,
-  },
-  {
-    name: null,
-    productId: "tapete-nina",
-    color: "preto-vermelho",
-    images: {
-      "preto-vermelho": [
-        {
-          url: "/products/rugs/tapete-nina/preto-vermelho-2.jpg",
-          alt: "67 × 47 cm",
-        },
-        {
-          url: "/products/rugs/tapete-nina/preto-vermelho.jpg",
-          alt: "67 × 47 cm",
-        },
-      ],
-    },
-    size: "KIT 2 peças: 67 × 47 cm",
-    price: 70,
-    quantity: 1,
-  },
-  {
-    name: null,
-    productId: "tapete-nina",
-    color: "malva-bordo",
-    images: null,
-    size: "KIT 2 peças: 67 × 47 cm",
     price: 70,
     quantity: 1,
   },
@@ -114,46 +76,6 @@ const readyToDeliver: ReadyToDeliver[] = [
     images: null,
     size: "KIT 2 peças: 70 × 50 cm",
     price: 100,
-    quantity: 1,
-  },
-  {
-    name: null,
-    productId: "tapete-aline",
-    color: "telha-bege",
-    images: {
-      "telha-bege": [
-        {
-          url: "/products/rugs/tapete-aline/telha-bege-4.jpg",
-          alt: "70 × 50 cm",
-        },
-        {
-          url: "/products/rugs/tapete-aline/telha-bege-3.jpg",
-          alt: "70 × 50 cm",
-        },
-      ],
-    },
-    size: "KIT 2 peças: 70 × 50 cm",
-    price: 130,
-    quantity: 1,
-  },
-  {
-    name: null,
-    productId: "tapete-aline",
-    color: "verde militar-bege",
-    images: {
-      "verde militar-bege": [
-        {
-          url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
-          alt: "70 × 50 cm",
-        },
-        {
-          url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
-          alt: "70 × 50 cm",
-        },
-      ],
-    },
-    size: "KIT 2 peças: 70 × 50 cm",
-    price: 130,
     quantity: 1,
   },
   {
