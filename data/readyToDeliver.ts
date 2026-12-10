@@ -34,25 +34,6 @@ const readyToDeliver: ReadyToDeliver[] = [
   },
   {
     name: null,
-    productId: "tapete-cleo",
-    color: "verde limao",
-    images: {
-      "verde limao": [
-        {
-          url: "/products/rugs/tapete-cleo/verde limao-2.jpg",
-          alt: "KIT 2 peças: 65 × 45 cm",
-        },
-        {
-          url: "/products/rugs/tapete-cleo/verde limao.jpg",
-          alt: "KIT 2 peças: 65 × 45 cm",
-        },
-      ],},
-    size: "KIT 2 peças: 65 × 45 cm",
-    price: 60,
-    quantity: 1,
-  },
-  {
-    name: null,
     productId: "tapete-cris",
     color: "cinza",
     images: null,
