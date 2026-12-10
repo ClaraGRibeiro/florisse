@@ -4,39 +4,9 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 import { BRAND } from "@/data/config";
+import { FEATURED_GALLERY } from "@/data/featuredGallery";
 import { getGalleryItems } from "@/lib/products";
 import { formatColor } from "@/utils/format";
-
-const FEATURED_GALLERY = [
-  {
-    productName: "Tapete Maravilha",
-    color: "alecrim-verde militar",
-  },
-  {
-    productName: "Bolsa Redinha",
-    color: "verde militar",
-  },
-  {
-    productName: "Sousplat Tradicional",
-    color: "malva",
-  },
-  {
-    productName: "Tapete Nina",
-    color: "vermelho",
-  },
-  {
-    productName: "Tapete Hexágono",
-    color: "cru-cinza-bege",
-  },
-  {
-    productName: "Tapete Janine",
-    color: "cru-marrom-bege",
-  },
-  {
-    productName: "Tapete Cris",
-    color: "bordo",
-  },
-];
 
 const positions = [
   {

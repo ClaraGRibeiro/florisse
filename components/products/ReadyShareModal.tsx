@@ -40,11 +40,12 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   });
 
   const includedItems = items.filter((item) => excluded[item.index] !== true);
-  // Folheto de 9 em 9 peças, um card por peça e a página de contato no final.
+  // Folheto de 9 em 9 peças, um card por peça, o mostruário "Sob encomenda" e
+  // a página de contato no final.
   const totalPages =
     Math.ceil(includedItems.length / FOLHETO_PAGE_SIZE) +
     includedItems.length +
-    1;
+    2;
 
   const toggleItem = (index: number) => {
     setExcluded((current) => ({ ...current, [index]: !current[index] }));
