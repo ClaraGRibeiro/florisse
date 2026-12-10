@@ -181,7 +181,7 @@ const rugs = [
       {
         label: "65 × 45 cm",
         price: 40,
-        sales: 5,
+        sales: 7,
       },
       {
         label: "100 × 45 cm",
