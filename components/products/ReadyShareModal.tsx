@@ -6,6 +6,7 @@ import { FaCheck, FaFilePdf, FaMinus, FaTimes } from "react-icons/fa";
 
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
+import { FOLHETO_PAGE_SIZE } from "@/lib/folhetoSelection";
 import { downloadReadyPackage } from "@/utils/flyerPackage";
 import { formatColor } from "@/utils/format";
 
@@ -24,8 +25,8 @@ type ReadyShareModalProps = {
 /**
  * Frase discreta no fim da seção de produtos (só em "Pronta Entrega"): abre
  * uma janela em formato de galeria para escolher quais peças entram no folheto.
- * O download é um PDF: folheto na primeira página, um card por peça nas
- * páginas seguintes.
+ * O download é um PDF: folheto de 9 em 9 peças, um card por peça e a página de
+ * contato no final.
  */
 export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,6 +40,11 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   });
 
   const includedItems = items.filter((item) => excluded[item.index] !== true);
+  // Folheto de 9 em 9 peças, um card por peça e a página de contato no final.
+  const totalPages =
+    Math.ceil(includedItems.length / FOLHETO_PAGE_SIZE) +
+    includedItems.length +
+    1;
 
   const toggleItem = (index: number) => {
     setExcluded((current) => ({ ...current, [index]: !current[index] }));
@@ -173,8 +179,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
 
               <div className="flex items-center justify-between gap-3">
                 <p className="text-muted text-xs">
-                  {includedItems.length} peças · {includedItems.length + 2}{" "}
-                  páginas
+                  {includedItems.length} peças · {totalPages} páginas
                 </p>
 
                 <button

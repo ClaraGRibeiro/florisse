@@ -56,6 +56,8 @@ async function rasterizeSvg(svg: string): Promise<PdfImage> {
 type FolhetoResponse = {
   count: number;
   indexes: number[];
+  page: number;
+  pages: number;
   folhetoSvg: string;
 };
 
@@ -79,8 +81,8 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 /**
- * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: primeira
- * página o folheto, páginas seguintes um card por peça e, no final, a página
+ * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: páginas do
+ * folheto (de 9 em 9 peças), um card por peça e, no final, a página
  * "Entre em contato" com os QR de WhatsApp, Instagram, site e Pix.
  * `indices` são os índices da lista de peças prontas (vazio = todas).
  */
@@ -94,13 +96,29 @@ export async function downloadReadyPackage(
     query.set("itens", indices.join(","));
   }
 
-  const folheto = await fetchJson<FolhetoResponse>(
-    `/api/folheto${query.size > 0 ? `?${query.toString()}` : ""}`,
-  );
+  const folhetoUrl = (page: number) => {
+    const params = new URLSearchParams(query);
 
-  const [cards, contact] = await Promise.all([
+    if (page > 0) {
+      params.set("page", String(page));
+    }
+
+    return `/api/folheto${params.size > 0 ? `?${params.toString()}` : ""}`;
+  };
+
+  const first = await fetchJson<FolhetoResponse>(folhetoUrl(0));
+
+  const [otherPages, cards, contact] = await Promise.all([
+    // Cada pedaço do folheto vem numa resposta separada, igual aos cards.
     Promise.all(
-      folheto.indexes.map((index) =>
+      Array.from({ length: first.pages - 1 }, (_, page) =>
+        fetchJson<FolhetoResponse>(folhetoUrl(page + 1)).then(
+          (folheto) => folheto.folhetoSvg,
+        ),
+      ),
+    ),
+    Promise.all(
+      first.indexes.map((index) =>
         fetchJson<CardResponse>(`/api/folheto/card?item=${index}`).then(
           (card) => card.svg,
         ),
@@ -109,8 +127,8 @@ export async function downloadReadyPackage(
     fetchJson<ContactResponse>("/api/folheto/contact"),
   ]);
 
-  // Folheto, um card por peça e a página de contato fechando o PDF.
-  const svgs = [folheto.folhetoSvg, ...cards, contact.svg];
+  // Folheto (1+ páginas), um card por peça e a página de contato fechando o PDF.
+  const svgs = [first.folhetoSvg, ...otherPages, ...cards, contact.svg];
 
   const total = svgs.length;
   const images: PdfImage[] = new Array(total);

@@ -196,7 +196,14 @@ function gradientDef(id: string, hex: string[]): string {
   return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.join("")}</linearGradient>`;
 }
 
-export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
+export async function buildFlyerSvg(
+  items: ReadyProduct[],
+  meta: { badgeCount: number; page: number; pages: number } = {
+    badgeCount: items.length,
+    page: 0,
+    pages: 1,
+  },
+): Promise<string> {
   const columns = items.length <= 2 ? 2 : 3;
   const cardWidth = Math.floor(
     (WIDTH - PAD * 2 - GAP * (columns - 1)) / columns,
@@ -367,8 +374,10 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
     `);
   }
 
-  const badge = `${items.length} ${items.length > 1 ? "peças prontas para levar" : "peça pronta para levar"}`;
+  const badge = `${meta.badgeCount} ${meta.badgeCount > 1 ? "peças prontas para levar" : "peça pronta para levar"}`;
   const badgeWidth = Math.round(badge.length * 8.1 + 40);
+  const pageLabel =
+    meta.pages > 1 ? `Página ${meta.page + 1} de ${meta.pages}` : "";
 
   const footerText = `Chame no WhatsApp ${WHATSAPP_NUMBER}`;
   const footerWidth = Math.round(footerText.length * 9.4 + 44);
@@ -394,6 +403,11 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
 
   <rect x="${WIDTH - PAD - badgeWidth}" y="52" width="${badgeWidth}" height="44" rx="22" fill="${PALETTE.primary}"/>
   <text x="${WIDTH - PAD - badgeWidth / 2}" y="80" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="600" fill="#ffffff">${escapeXml(badge)}</text>
+  ${
+    pageLabel
+      ? `<text x="${WIDTH - PAD}" y="116" text-anchor="end" font-family="${SANS}" font-size="13" fill="${PALETTE.muted}">${escapeXml(pageLabel)}</text>`
+      : ""
+  }
 
   <line x1="${PAD}" y1="132" x2="${WIDTH - PAD}" y2="132" stroke="${PALETTE.border}" stroke-width="1.2"/>
 
@@ -406,9 +420,10 @@ export async function buildFlyerSvg(items: ReadyProduct[]): Promise<string> {
 </svg>`;
 }
 
-// Card avulso: o mesmo card do folheto, escalado para ocupar uma imagem
-// inteira (1080 px de largura), para postar peça por peça.
-const CARD_MARGIN = 18;
+// Card avulso: o mesmo card do folheto, escalado para ocupar uma página
+// inteira (1080 px de largura) sem painel branco — só margem folgada ao redor,
+// para a peça não parecer imensa.
+const CARD_MARGIN = 60;
 const CARD_SCALE = (WIDTH - CARD_MARGIN * 2) / 496; // 496 = card do folheto em 2 colunas
 
 function scale(value: number): number {
@@ -509,8 +524,6 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
   <circle cx="${WIDTH - 90}" cy="${totalHeight - 90}" r="150" fill="${PALETTE.secondary}" opacity="0.12"/>
   <circle cx="90" cy="90" r="120" fill="${PALETTE.primary}" opacity="0.1"/>
 
-  <rect x="${x}" y="${y}" width="${cardWidth}" height="${cardHeight}" rx="${scale(18)}" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
-
   ${
     thumbnail
       ? `<image href="${thumbnail}" x="${x + inset}" y="${y + inset}" width="${innerImageWidth}" height="${innerImageHeight}" clip-path="url(#${clipId})"/>`
@@ -548,12 +561,13 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
 }
 
 // Última página do PDF: "Entre em contato" com os quatro QR (WhatsApp,
-// Instagram, site e Pix) e o dado de cada canal escrito abaixo.
-const CONTACT_HEIGHT = 1260;
+// Instagram, site e Pix) e o dado de cada canal escrito abaixo. Página mais
+// alta que o card, e QR grande: o pouco padding que resta é só respiro.
+const CONTACT_HEIGHT = 1500;
 const CONTACT_CARD_WIDTH = 494;
-const CONTACT_CARD_HEIGHT = 450;
-const CONTACT_GAP = 20;
-const CONTACT_QR = 300;
+const CONTACT_CARD_HEIGHT = 552;
+const CONTACT_GAP = 22;
+const CONTACT_QR = 430;
 const CONTACT_TOP = 250;
 
 const QR_FILES = {
@@ -608,7 +622,7 @@ export async function buildContactSvg(): Promise<string> {
       y,
       centerX: x + CONTACT_CARD_WIDTH / 2,
       qrX: x + (CONTACT_CARD_WIDTH - CONTACT_QR) / 2,
-      qrY: y + 56,
+      qrY: y + 46,
       clipId: `contact-qr-${index}`,
     };
   });
@@ -648,18 +662,18 @@ export async function buildContactSvg(): Promise<string> {
     .map(
       (card) => `
   <rect x="${card.x}" y="${card.y}" width="${CONTACT_CARD_WIDTH}" height="${CONTACT_CARD_HEIGHT}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
-  <text x="${card.centerX}" y="${card.y + 38}" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="600" letter-spacing="1.2" fill="${PALETTE.muted}">${escapeXml(card.channel.label)}</text>
+  <text x="${card.centerX}" y="${card.y + 32}" text-anchor="middle" font-family="${SANS}" font-size="21" font-weight="600" letter-spacing="1.2" fill="${PALETTE.muted}">${escapeXml(card.channel.label)}</text>
   ${
     card.channel.qr
       ? `<image href="${card.channel.qr}" x="${card.qrX}" y="${card.qrY}" width="${CONTACT_QR}" height="${CONTACT_QR}" clip-path="url(#${card.clipId})"/>`
       : `<rect x="${card.qrX}" y="${card.qrY}" width="${CONTACT_QR}" height="${CONTACT_QR}" rx="8" fill="#ffffff" stroke="${PALETTE.border}" stroke-width="1.2"/>`
   }
-  <text x="${card.centerX}" y="${card.y + 392}" text-anchor="middle" font-family="${SERIF}" font-size="19" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(card.channel.value)}</text>
-  <text x="${card.centerX}" y="${card.y + 416}" text-anchor="middle" font-family="${SANS}" font-size="13" fill="${PALETTE.muted}">${escapeXml(card.channel.note)}</text>`,
+  <text x="${card.centerX}" y="${card.y + 510}" text-anchor="middle" font-family="${SERIF}" font-size="24" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(card.channel.value)}</text>
+  <text x="${card.centerX}" y="${card.y + 536}" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">${escapeXml(card.channel.note)}</text>`,
     )
     .join("")}
 
-  <line x1="${PAD}" y1="1190" x2="${WIDTH - PAD}" y2="1190" stroke="${PALETTE.border}" stroke-width="1.2"/>
-  <text x="${WIDTH / 2}" y="1226" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">${escapeXml(`${CITY} · ${SLOGAN}`)}</text>
+  <line x1="${PAD}" y1="1412" x2="${WIDTH - PAD}" y2="1412" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  <text x="${WIDTH / 2}" y="1448" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">${escapeXml(`${CITY} · ${SLOGAN}`)}</text>
 </svg>`;
 }
