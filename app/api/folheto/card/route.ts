@@ -14,11 +14,7 @@ export async function GET(request: Request) {
 
   const items = getReadyProducts();
 
-  if (
-    !Number.isInteger(index) ||
-    index < 0 ||
-    index >= items.length
-  ) {
+  if (!Number.isInteger(index) || index < 0 || index >= items.length) {
     return Response.json(
       { error: "Peça pronta não encontrada." },
       { status: 400 },

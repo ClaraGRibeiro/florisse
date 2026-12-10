@@ -11,7 +11,8 @@ const PAGE_WIDTH = 595.28;
  * PDF mínimo, sem dependência (funciona no navegador e no Node): cada página
  * tem a proporção da própria imagem, sempre com largura de A4 — o folheto é
  * alto demais para uma folha e, forçado em A4, o texto viraria minúsculo.
- * Primeira página: folheto. Páginas seguintes: um card por peça.
+ * Primeira página: folheto. Páginas seguintes: um card por peça e, no final,
+ * a página de contato.
  */
 export function createPdf(images: PdfImage[]): Uint8Array<ArrayBuffer> {
   const parts: Uint8Array[] = [];
@@ -61,7 +62,10 @@ export function createPdf(images: PdfImage[]): Uint8Array<ArrayBuffer> {
         `/Contents ${contentId} 0 R >>`,
     );
 
-    object(contentId, `<< /Length ${content.length} >>\nstream\n${content}endstream`);
+    object(
+      contentId,
+      `<< /Length ${content.length} >>\nstream\n${content}endstream`,
+    );
 
     offsets[imageId] = offset;
     push(

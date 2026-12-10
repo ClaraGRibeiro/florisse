@@ -64,6 +64,10 @@ type CardResponse = {
   svg: string;
 };
 
+type ContactResponse = {
+  svg: string;
+};
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
 
@@ -76,7 +80,8 @@ async function fetchJson<T>(url: string): Promise<T> {
 
 /**
  * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: primeira
- * página o folheto, páginas seguintes um card por peça.
+ * página o folheto, páginas seguintes um card por peça e, no final, a página
+ * "Entre em contato" com os QR de WhatsApp, Instagram, site e Pix.
  * `indices` são os índices da lista de peças prontas (vazio = todas).
  */
 export async function downloadReadyPackage(
@@ -93,15 +98,19 @@ export async function downloadReadyPackage(
     `/api/folheto${query.size > 0 ? `?${query.toString()}` : ""}`,
   );
 
-  const cards = await Promise.all(
-    folheto.indexes.map((index) =>
-      fetchJson<CardResponse>(`/api/folheto/card?item=${index}`).then(
-        (card) => card.svg,
+  const [cards, contact] = await Promise.all([
+    Promise.all(
+      folheto.indexes.map((index) =>
+        fetchJson<CardResponse>(`/api/folheto/card?item=${index}`).then(
+          (card) => card.svg,
+        ),
       ),
     ),
-  );
+    fetchJson<ContactResponse>("/api/folheto/contact"),
+  ]);
 
-  const svgs = [folheto.folhetoSvg, ...cards];
+  // Folheto, um card por peça e a página de contato fechando o PDF.
+  const svgs = [folheto.folhetoSvg, ...cards, contact.svg];
 
   const total = svgs.length;
   const images: PdfImage[] = new Array(total);
@@ -123,7 +132,9 @@ export async function downloadReadyPackage(
   await Promise.all(workers);
 
   const pdf = createPdf(images);
-  const objectUrl = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+  const objectUrl = URL.createObjectURL(
+    new Blob([pdf], { type: "application/pdf" }),
+  );
 
   const anchor = document.createElement("a");
   anchor.href = objectUrl;

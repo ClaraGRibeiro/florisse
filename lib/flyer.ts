@@ -2,7 +2,14 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 
-import { BRAND, SLOGAN, WHATSAPP_NUMBER } from "@/data/config";
+import {
+  BRAND,
+  CITY,
+  PIX_KEY,
+  PIX_NAME,
+  SLOGAN,
+  WHATSAPP_NUMBER,
+} from "@/data/config";
 import { getColorHex } from "@/lib/colors";
 import { ReadyProduct } from "@/types/product";
 import { formatColor } from "@/utils/format";
@@ -158,6 +165,18 @@ async function loadThumbnail(
     thumbnailCache.set(key, null);
     return null;
   }
+}
+
+// QR codes já prontos (gerados pelo banco/Instagram/etc.): entram no folheto
+// sem re-compressão, só convertidos em data URL.
+async function loadAsset(url: string): Promise<string | null> {
+  const file = await readPublicFile(url);
+
+  if (!file) {
+    return null;
+  }
+
+  return `data:image/jpeg;base64,${file.toString("base64")}`;
 }
 
 // Mesma geometria de utils/gradient.ts (getGradient): faixas duras em diagonal
@@ -528,3 +547,119 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
 </svg>`;
 }
 
+// Última página do PDF: "Entre em contato" com os quatro QR (WhatsApp,
+// Instagram, site e Pix) e o dado de cada canal escrito abaixo.
+const CONTACT_HEIGHT = 1260;
+const CONTACT_CARD_WIDTH = 494;
+const CONTACT_CARD_HEIGHT = 450;
+const CONTACT_GAP = 20;
+const CONTACT_QR = 300;
+const CONTACT_TOP = 250;
+
+const QR_FILES = {
+  whatsapp: "/qr-codes/qr-wpp.jpg",
+  instagram: "/qr-codes/qr-ig.jpg",
+  site: "/qr-codes/qr-site.jpg",
+  pix: "/qr-codes/qr-pix.jpg",
+};
+
+export async function buildContactSvg(): Promise<string> {
+  const logo = await loadThumbnail(
+    "/logo.webp",
+    80 * DETAIL_SCALE,
+    80 * DETAIL_SCALE,
+  );
+
+  const channels = [
+    {
+      label: "WhatsApp",
+      value: WHATSAPP_NUMBER,
+      note: "Peça sua peça pronta",
+      qr: await loadAsset(QR_FILES.whatsapp),
+    },
+    {
+      label: "Instagram",
+      value: "@florisse_croche",
+      note: "Veja os detalhes em vídeo",
+      qr: await loadAsset(QR_FILES.instagram),
+    },
+    {
+      label: "Site",
+      value: "florisse.vercel.app",
+      note: "Compre online",
+      qr: await loadAsset(QR_FILES.site),
+    },
+    {
+      label: "Pix",
+      value: PIX_KEY,
+      note: `${PIX_NAME}`,
+      qr: await loadAsset(QR_FILES.pix),
+    },
+  ];
+
+  const cards = channels.map((channel, index) => {
+    const x = PAD + (index % 2) * (CONTACT_CARD_WIDTH + CONTACT_GAP);
+    const y =
+      CONTACT_TOP + Math.floor(index / 2) * (CONTACT_CARD_HEIGHT + CONTACT_GAP);
+
+    return {
+      channel,
+      x,
+      y,
+      centerX: x + CONTACT_CARD_WIDTH / 2,
+      qrX: x + (CONTACT_CARD_WIDTH - CONTACT_QR) / 2,
+      qrY: y + 56,
+      clipId: `contact-qr-${index}`,
+    };
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * DETAIL_SCALE}" height="${CONTACT_HEIGHT * DETAIL_SCALE}" viewBox="0 0 ${WIDTH} ${CONTACT_HEIGHT}">
+  <defs>
+    <clipPath id="contact-logo"><circle cx="${PAD + 40}" cy="74" r="40"/></clipPath>
+    ${cards
+      .map(
+        (card) =>
+          `<clipPath id="${card.clipId}"><rect x="${card.qrX}" y="${card.qrY}" width="${CONTACT_QR}" height="${CONTACT_QR}" rx="8"/></clipPath>`,
+      )
+      .join("")}
+  </defs>
+
+  <rect width="${WIDTH}" height="${CONTACT_HEIGHT}" fill="${PALETTE.background}"/>
+  <circle cx="150" cy="110" r="150" fill="#f5e1c8" opacity="0.5"/>
+  <circle cx="${WIDTH - 110}" cy="${CONTACT_HEIGHT - 120}" r="170" fill="${PALETTE.secondary}" opacity="0.12"/>
+  <circle cx="${WIDTH - 60}" cy="80" r="80" fill="${PALETTE.primary}" opacity="0.1"/>
+
+  <circle cx="${PAD + 40}" cy="74" r="40" fill="${PALETTE.card}"/>
+  ${
+    logo
+      ? `<image href="${logo}" x="${PAD}" y="34" width="80" height="80" clip-path="url(#contact-logo)"/>`
+      : `<circle cx="${PAD + 40}" cy="74" r="40" fill="${PALETTE.primary}"/>`
+  }
+
+  <text x="${PAD + 96}" y="74" font-family="${SERIF}" font-size="34" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(BRAND)}</text>
+  <text x="${PAD + 96}" y="100" font-family="${SANS}" font-size="14" fill="${PALETTE.muted}">${escapeXml(SLOGAN)}</text>
+
+  <line x1="${PAD}" y1="132" x2="${WIDTH - PAD}" y2="132" stroke="${PALETTE.border}" stroke-width="1.2"/>
+
+  <text x="${WIDTH / 2}" y="186" text-anchor="middle" font-family="${SERIF}" font-size="40" font-weight="600" fill="${PALETTE.foreground}">Entre em contato</text>
+  <text x="${WIDTH / 2}" y="214" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Escaneie o QR ou use o contato escrito abaixo</text>
+
+  ${cards
+    .map(
+      (card) => `
+  <rect x="${card.x}" y="${card.y}" width="${CONTACT_CARD_WIDTH}" height="${CONTACT_CARD_HEIGHT}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  <text x="${card.centerX}" y="${card.y + 38}" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="600" letter-spacing="1.2" fill="${PALETTE.muted}">${escapeXml(card.channel.label)}</text>
+  ${
+    card.channel.qr
+      ? `<image href="${card.channel.qr}" x="${card.qrX}" y="${card.qrY}" width="${CONTACT_QR}" height="${CONTACT_QR}" clip-path="url(#${card.clipId})"/>`
+      : `<rect x="${card.qrX}" y="${card.qrY}" width="${CONTACT_QR}" height="${CONTACT_QR}" rx="8" fill="#ffffff" stroke="${PALETTE.border}" stroke-width="1.2"/>`
+  }
+  <text x="${card.centerX}" y="${card.y + 392}" text-anchor="middle" font-family="${SERIF}" font-size="19" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(card.channel.value)}</text>
+  <text x="${card.centerX}" y="${card.y + 416}" text-anchor="middle" font-family="${SANS}" font-size="13" fill="${PALETTE.muted}">${escapeXml(card.channel.note)}</text>`,
+    )
+    .join("")}
+
+  <line x1="${PAD}" y1="1190" x2="${WIDTH - PAD}" y2="1190" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  <text x="${WIDTH / 2}" y="1226" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">${escapeXml(`${CITY} · ${SLOGAN}`)}</text>
+</svg>`;
+}

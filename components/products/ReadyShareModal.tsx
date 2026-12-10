@@ -95,7 +95,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
               exit={{ opacity: 0, y: 20, scale: 0.97 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
               onClick={(event) => event.stopPropagation()}
-              className="border-background bg-background w-full max-w-2xl flex flex-col gap-5 rounded-2xl border p-6 shadow-xl"
+              className="border-background bg-background flex w-full max-w-2xl flex-col gap-5 rounded-2xl border p-6 shadow-xl"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -173,7 +173,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
 
               <div className="flex items-center justify-between gap-3">
                 <p className="text-muted text-xs">
-                  {includedItems.length} peças · {includedItems.length + 1}{" "}
+                  {includedItems.length} peças · {includedItems.length + 2}{" "}
                   páginas
                 </p>
 

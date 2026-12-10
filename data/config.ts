@@ -11,6 +11,10 @@ export const INSTAGRAM = "https://instagram.com/florisse_croche";
 
 export const SITE = "https://florisse.vercel.app";
 
+export const PIX_KEY = "clara2020flor@gmail.com";
+
+export const PIX_NAME = "Clara Ribeiro";
+
 export const RAFFLE = false;
 
 export const RAFFLEPRICE = 2.5;
