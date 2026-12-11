@@ -29,7 +29,7 @@ const readyToDeliver: ReadyToDeliver[] = [
       ],
     },
     size: "65 × 45 cm",
-    price: 60,
+    price: 30,
     quantity: 2,
   },
   {
@@ -38,7 +38,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "cinza",
     images: null,
     size: "65 × 45 cm",
-    price: 70,
+    price: 35,
     quantity: 2,
   },
 {
@@ -47,7 +47,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "preto-cinza",
     images: null,
     size: "65 × 45 cm",
-    price: 70,
+    price: 35,
     quantity: 2,
   },
   {
@@ -56,7 +56,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "verde limao-cru",
     images: null,
     size: "70 × 50 cm",
-    price: 100,
+    price: 50,
     quantity: 2,
   },
   {
@@ -65,7 +65,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "bege-marrom",
     images: null,
     size: "70 × 50 cm",
-    price: 100,
+    price: 50,
     quantity: 2,
   },
   {
