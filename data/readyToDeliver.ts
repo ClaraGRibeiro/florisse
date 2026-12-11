@@ -41,6 +41,15 @@ const readyToDeliver: ReadyToDeliver[] = [
     price: 70,
     quantity: 1,
   },
+{
+    name: null,
+    productId: "tapete-nina",
+    color: "prero-cinza",
+    images: null,
+    size: "KIT 2 peças: 65 × 45 cm",
+    price: 70,
+    quantity: 1,
+  },
   {
     name: null,
     productId: "tapete-janine",
