@@ -34,15 +34,6 @@ const readyToDeliver: ReadyToDeliver[] = [
   },
   {
     name: null,
-    productId: "tapete-cris",
-    color: "cinza",
-    images: null,
-    size: "65 × 45 cm",
-    price: 35,
-    quantity: 2,
-  },
-{
-    name: null,
     productId: "tapete-nina",
     color: "preto-cinza",
     images: null,
