@@ -557,7 +557,7 @@ export async function buildFlyerSvg(
         <circle cx="${x + POLAROID.framePad + dotRadius}" cy="${colorBaseline - 6}" r="${dotRadius}" fill="url(#${card.gradientId})" stroke="${card.paper}" stroke-width="2"/>
         <text x="${x + POLAROID.framePad + dotRadius * 2 + 9}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorSize}" fill="${PALETTE.muted}">${escapeXml(card.colorText)}</text>
 
-        <text x="${x + POLAROID.framePad}" y="${priceBaseline}" font-family="${SERIF}" font-size="${priceSize}" font-weight="700" fill="${PALETTE.primary}">${escapeXml(card.price)}</text>
+        <text x="${x + POLAROID.framePad}" y="${priceBaseline}" font-family="${SERIF}" font-size="${priceSize}" font-weight="700" fill="${PALETTE.primary}">${escapeXml(card.price)}/un</text>
         ${
           quantityFits
             ? `<text x="${x + card.width - POLAROID.framePad}" y="${priceBaseline}" text-anchor="end" font-family="${SANS}" font-size="${colorSize}" font-weight="600" fill="${PALETTE.secondary}">${escapeXml(card.quantityText)}</text>`
@@ -684,7 +684,7 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
       )
     : null;
 
-  const price = formatPrice(item.readyPrice);
+  const price = formatPrice(item.readyPrice) + "/un";
   const priceWidth = Math.round(price.length * (priceSize * 0.55) + scale(26));
   const qtyLabel = item.readyQuantity > 1 ? "disponíveis" : "disponível";
   const qtyText = `${item.readyQuantity} ${qtyLabel}`;
