@@ -59,7 +59,7 @@ const rugs = [
       {
         label: "65 × 45 cm",
         price: 30,
-        sales: 2,
+        sales: 4,
       },
       {
         label: "100 × 45 cm",
@@ -122,7 +122,7 @@ const rugs = [
       {
         label: "65 × 45 cm",
         price: 40,
-        sales: 2,
+        sales: 4,
       },
       {
         label: "100 × 45 cm",
@@ -205,7 +205,7 @@ const rugs = [
       },
     ],
 
-    colors: ["vermelho", "malva-bordo", "preto-vermelho", "preto-cinza"],
+    colors: ["vermelho", "malva-bordo", "preto-vermelho", "preto-cinza", "cru-militar-vermelho"],
 
     images: {
       vermelho: [
@@ -249,6 +249,16 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-nina/preto-cinza-2.jpg",
+          alt: "65 × 45 cm",
+        },
+      ],
+"cru-militar-vermelho": [
+        {
+          url: "/products/rugs/tapete-nina/cru-militar-vermelho.jpg",
+          alt: "65 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-nina/cru-militar-vermelho-2.jpg",
           alt: "65 × 45 cm",
         },
       ],
