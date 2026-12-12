@@ -205,7 +205,7 @@ const rugs = [
       },
     ],
 
-    colors: ["vermelho", "malva-bordo", "preto-vermelho", "preto-cinza", "cru-militar-vermelho"],
+    colors: ["vermelho", "malva-bordo", "preto-vermelho", "preto-cinza", "cru-verde militar-vermelho"],
 
     images: {
       vermelho: [
@@ -252,13 +252,13 @@ const rugs = [
           alt: "65 × 45 cm",
         },
       ],
-"cru-militar-vermelho": [
+"cru-verde militar-vermelho": [
         {
-          url: "/products/rugs/tapete-nina/cru-militar-vermelho.jpg",
+          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho.jpg",
           alt: "65 × 45 cm",
         },
         {
-          url: "/products/rugs/tapete-nina/cru-militar-vermelho-2.jpg",
+          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho-2.jpg",
           alt: "65 × 45 cm",
         },
       ],
