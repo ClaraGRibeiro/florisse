@@ -200,9 +200,9 @@ const rugs = [
     colors: [
       "vermelho",
       "malva-bordo",
+      "cru-verde militar-vermelho",
       "preto-vermelho",
       "preto-cinza",
-      "cru-verde militar-vermelho",
     ],
 
     images: {
@@ -223,6 +223,16 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-nina/malva-bordo-2.jpg",
+          alt: "65 × 45 cm",
+        },
+      ],
+      "cru-verde militar-vermelho": [
+        {
+          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho.jpg",
+          alt: "65 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho-2.jpg",
           alt: "65 × 45 cm",
         },
       ],
@@ -247,16 +257,6 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-nina/preto-cinza-2.jpg",
-          alt: "65 × 45 cm",
-        },
-      ],
-      "cru-verde militar-vermelho": [
-        {
-          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho.jpg",
-          alt: "65 × 45 cm",
-        },
-        {
-          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho-2.jpg",
           alt: "65 × 45 cm",
         },
       ],
@@ -297,9 +297,9 @@ const rugs = [
     colors: [
       "alecrim-verde militar",
       "cru-marrom-bege",
+      "bege-alecrim-cru",
       "verde limao-cru",
       "cru-verde militar-alecrim",
-      "bege-alecrim-cru",
       "bege-marrom",
     ],
 
@@ -325,7 +325,16 @@ const rugs = [
           alt: "100 × 50 cm",
         },
       ],
-
+      "bege-alecrim-cru": [
+        {
+          url: "/products/rugs/tapete-janine/bege-alecrim-cru.jpg",
+          alt: "KIT 2 peças: 2 (100 × 50 cm)",
+        },
+        {
+          url: "/products/rugs/tapete-janine/bege-alecrim-cru-2.jpg",
+          alt: "100 × 50 cm",
+        },
+      ],
       "verde limao-cru": [
         {
           url: "/products/rugs/tapete-janine/verde limao-cru.jpg",
@@ -344,17 +353,6 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-janine/cru-verde militar-alecrim-2.jpg",
-          alt: "100 × 50 cm",
-        },
-      ],
-
-      "bege-alecrim-cru": [
-        {
-          url: "/products/rugs/tapete-janine/bege-alecrim-cru.jpg",
-          alt: "KIT 2 peças: 2 (100 × 50 cm)",
-        },
-        {
-          url: "/products/rugs/tapete-janine/bege-alecrim-cru-2.jpg",
           alt: "100 × 50 cm",
         },
       ],
