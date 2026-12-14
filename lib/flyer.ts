@@ -10,9 +10,14 @@ import {
   SLOGAN,
   WHATSAPP_NUMBER,
 } from "@/data/config";
-import { FEATURED_GALLERY } from "@/data/featuredGallery";
 import { getColorHex } from "@/lib/colors";
-import { getGalleryItems, getProductByName } from "@/lib/products";
+import {
+  countShowcasePages,
+  getShowcaseItems,
+  SHOWCASE_COLUMNS,
+  SHOWCASE_PAGE_SIZE,
+} from "@/lib/folhetoSelection";
+import { getProductByName } from "@/lib/products";
 import { ReadyProduct } from "@/types/product";
 import { formatColor } from "@/utils/format";
 
@@ -39,28 +44,7 @@ const PALETTE = {
   border: "rgba(61, 43, 31, 0.14)",
 };
 
-// Vibe "colagem de polaroid": fotos de tamanhos diferentes, giradas e em
-// alturas alternadas, coladas com fita — como a prévia da galeria do site, que
-// espalha as fotos giradas e flutuantes. Os padrões são determinísticos, então
-// o folheto sempre sai igual de um download para outro.
-const POLAROID = {
-  framePad: 14,
-  captionGap: 14,
-  bottomPad: 16,
-  cornerRadius: 12,
-  photoRadius: 8,
-  tapeWidth: 78,
-  tapeHeight: 22,
-};
-
-const ANGLE_PATTERN = [2.6, -1.9, 3.2, -2.4, 1.7, -3.1, 2.1, -1.5, 2.9];
-const SIZE_PATTERN = [1.05, 0.9, 1.0, 0.94, 1.07, 0.89, 1.02, 0.93, 0.98];
-const DROP_PATTERN = [0, 26, 10, 34, 4, 20, 28, 12, 0];
-const PAPER_PATTERN = ["#fffaf2", "#fdf6ec", "#fff7ee"];
-const TAPE_PATTERN = ["#e6ddc9", "#d7e3c8", "#f1d9bd"];
-const TAPE_ANGLE = [7, -9, 5];
-
-// Respiro mínimo entre polaroids da mesma linha e entre linhas.
+// Respiro entre cards do mostruário "Sob encomenda" (colunas e linhas).
 const ROW_GAP = 20;
 const BAND_GAP = 24;
 
@@ -237,176 +221,6 @@ function wavyLine(x1: number, x2: number, y: number, amplitude = 5): string {
   }
 
   return d;
-}
-
-type Polaroid = {
-  index: number;
-  angle: number;
-  drop: number;
-  paper: string;
-  tape: string;
-  tapeAngle: number;
-  gradientId: string;
-  clipId: string;
-  nominalWidth: number;
-  width: number;
-  height: number;
-  photoWidth: number;
-  photoHeight: number;
-  bboxWidth: number;
-  nameLines: string[];
-  metaLines: string[];
-  colorText: string;
-  price: string;
-  quantityText: string;
-  thumbnail: string | null;
-};
-
-function makePolaroid(
-  index: number,
-  nominalWidth: number,
-  prefix: string,
-): Polaroid {
-  return {
-    index,
-    angle: ANGLE_PATTERN[index % ANGLE_PATTERN.length],
-    drop: DROP_PATTERN[index % DROP_PATTERN.length],
-    paper: PAPER_PATTERN[index % PAPER_PATTERN.length],
-    tape: TAPE_PATTERN[index % TAPE_PATTERN.length],
-    tapeAngle: TAPE_ANGLE[index % TAPE_ANGLE.length],
-    gradientId: `${prefix}-grad-${index}`,
-    clipId: `${prefix}-clip-${index}`,
-    nominalWidth,
-    width: 0,
-    height: 0,
-    photoWidth: 0,
-    photoHeight: 0,
-    bboxWidth: 0,
-    nameLines: [],
-    metaLines: [],
-    colorText: "",
-    price: "",
-    quantityText: "",
-    thumbnail: null,
-  };
-}
-
-// Dar tamanho a uma polaroid: foto, quebra do texto e altura resultante. O bbox
-// já leva em conta o giro, para nada sair por cima do vizinho.
-function fitPolaroid(
-  card: Polaroid,
-  width: number,
-  caption: (card: Polaroid, width: number) => number,
-): void {
-  const photoWidth = width - POLAROID.framePad * 2;
-  const photoHeight = Math.round(photoWidth * IMAGE_RATIO);
-
-  card.width = width;
-  card.photoWidth = photoWidth;
-  card.photoHeight = photoHeight;
-  card.height =
-    POLAROID.framePad +
-    photoHeight +
-    POLAROID.captionGap +
-    caption(card, width) +
-    POLAROID.bottomPad;
-
-  const radians = Math.abs(card.angle) * (Math.PI / 180);
-
-  card.bboxWidth = width * Math.cos(radians) + card.height * Math.sin(radians);
-}
-
-// Linhas equilibradas: 7 peças viram 3 + 2 + 2, não 3 + 3 + 1. Assim nenhuma
-// linha sai "dentada" na margem.
-function balancedRows(count: number, columns: number): number[] {
-  const rows = Math.max(1, Math.ceil(count / columns));
-
-  return Array.from(
-    { length: rows },
-    (_, row) => Math.floor(count / rows) + (row < count % rows ? 1 : 0),
-  );
-}
-
-// Monta as linhas de polaroids: encolhe as fotos até a linha caber e devolve,
-// para cada linha, a largura total e a altura da "faixa".
-function packPolaroids(
-  cards: Polaroid[],
-  rowSizes: number[],
-  usable: number,
-  caption: (card: Polaroid, width: number) => number,
-): { start: number; size: number; total: number; height: number }[] {
-  const bands: {
-    start: number;
-    size: number;
-    total: number;
-    height: number;
-  }[] = [];
-
-  let start = 0;
-
-  for (const size of rowSizes) {
-    const slice = cards.slice(start, start + size);
-    const rowStart = start;
-
-    start += size;
-
-    slice.forEach((card) => fitPolaroid(card, card.nominalWidth, caption));
-
-    for (let pass = 0; pass < 4; pass += 1) {
-      const total =
-        slice.reduce((sum, card) => sum + card.bboxWidth, 0) +
-        ROW_GAP * (slice.length - 1);
-
-      if (total <= usable) {
-        break;
-      }
-
-      const shrink = usable / total;
-
-      slice.forEach((card) =>
-        fitPolaroid(card, Math.floor(card.width * shrink), caption),
-      );
-    }
-
-    bands.push({
-      start: rowStart,
-      size,
-      total:
-        slice.reduce((sum, card) => sum + card.bboxWidth, 0) +
-        ROW_GAP * (slice.length - 1),
-      height: Math.max(...slice.map((card) => card.drop + card.height)) + 12,
-    });
-  }
-
-  return bands;
-}
-
-// Papel, foto e fita: o texto do card entra por dentro, já no quadro girado.
-function polaroidMarkup(
-  card: Polaroid,
-  cx: number,
-  cy: number,
-  text: string,
-): string {
-  const x = cx - card.width / 2;
-  const y = cy - card.height / 2;
-  const photoX = x + POLAROID.framePad;
-  const photoY = y + POLAROID.framePad;
-
-  return `
-      <g transform="rotate(${card.angle.toFixed(2)}, ${cx.toFixed(2)}, ${cy.toFixed(2)})" filter="url(#polaroid-shadow)">
-        <rect x="${x}" y="${y}" width="${card.width}" height="${card.height}" rx="${POLAROID.cornerRadius}" fill="${card.paper}" stroke="${PALETTE.border}" stroke-width="1.2"/>
-
-        ${
-          card.thumbnail
-            ? `<image href="${card.thumbnail}" x="${photoX}" y="${photoY}" width="${card.photoWidth}" height="${card.photoHeight}" clip-path="url(#${card.clipId})"/>`
-            : `<rect x="${photoX}" y="${photoY}" width="${card.photoWidth}" height="${card.photoHeight}" rx="${POLAROID.photoRadius}" fill="url(#${card.gradientId})"/>`
-        }
-
-        ${text}
-
-        <rect x="${x + card.width / 2 - POLAROID.tapeWidth / 2}" y="${y - POLAROID.tapeHeight / 2}" width="${POLAROID.tapeWidth}" height="${POLAROID.tapeHeight}" rx="4" fill="${card.tape}" opacity="0.85" transform="rotate(${card.tapeAngle}, ${x + card.width / 2}, ${y})"/>
-      </g>`;
 }
 
 export async function buildFlyerSvg(
@@ -773,22 +587,21 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
 </svg>`;
 }
 
-// Página "Sob encomenda": o mostruário da galeria — as MESMAS peças da prévia
-// da galeria do site — para quem viu a pronta entrega e quer algo diferente.
-const SHOWCASE_COLUMNS = 3;
+// Página "Sob encomenda": o mostruário da galeria — todas as peças do site, com
+// no máximo 3 cores de cada modelo, no mesmo formato da página /gallery: grade
+// de fotos 4:5, o nome da peça debaixo, a cor e "a partir de R$". Paginada para
+// a resposta da API continuar pequena (a Vercel corta acima de ~4,5 MB).
+export async function buildShowcaseSvg(page: number): Promise<string> {
+  const gallery = getShowcaseItems();
+  const pages = countShowcasePages();
+  const safePage = Math.min(Math.max(page, 0), pages - 1);
 
-export async function buildShowcaseSvg(): Promise<string> {
-  const gallery = getGalleryItems();
+  const items = gallery.slice(
+    safePage * SHOWCASE_PAGE_SIZE,
+    (safePage + 1) * SHOWCASE_PAGE_SIZE,
+  );
 
-  const picks = FEATURED_GALLERY.map((featured) =>
-    gallery.find(
-      (item) =>
-        item.productName.toLowerCase() === featured.productName.toLowerCase() &&
-        item.color.toLowerCase() === featured.color.toLowerCase(),
-    ),
-  ).filter((item) => item !== undefined);
-
-  if (picks.length === 0) {
+  if (items.length === 0) {
     return "";
   }
 
@@ -798,134 +611,203 @@ export async function buildShowcaseSvg(): Promise<string> {
     80 * DETAIL_SCALE,
   );
 
-  const columns = SHOWCASE_COLUMNS;
   const usable = WIDTH - PAD * 2;
-  const colWidth = (usable - ROW_GAP * (columns - 1)) / columns;
+  const colWidth = Math.floor(
+    (usable - ROW_GAP * (SHOWCASE_COLUMNS - 1)) / SHOWCASE_COLUMNS,
+  );
+  const photoHeight = Math.round(colWidth * IMAGE_RATIO);
 
-  const nameSize = 18;
-  const priceSize = 16;
+  const nameSize = 17;
+  const metaSize = 12;
+  const priceSize = 14;
+  const nameMaxChars = Math.floor((colWidth - 12) / (nameSize * 0.55));
+  const colorMaxChars = Math.floor((colWidth - 12) / (metaSize * 0.52));
 
-  const prices = picks.map((item) => {
-    const sizes = getProductByName(item.productName)?.sizes ?? [];
-    const cheapest =
-      sizes.length > 0 ? Math.min(...sizes.map((size) => size.price)) : 0;
+  // Cores com muitos nomes ("Telha/Verde limao/Vermelho/Preto") são quebradas
+  // pelo "/" para caber dentro do card.
+  const wrapColor = (text: string): string[] => {
+    const parts = text.split("/");
+    const lines: string[] = [];
+    let current = "";
 
-    return cheapest > 0 ? `a partir de ${formatPrice(cheapest)}` : "";
-  });
+    parts.forEach((part) => {
+      const candidate = current ? `${current}/${part}` : part;
 
-  const cards: Polaroid[] = picks.map((item, index) => ({
-    ...makePolaroid(
-      index,
-      Math.round(colWidth * SIZE_PATTERN[index % SIZE_PATTERN.length]),
-      "showcase",
-    ),
-    price: prices[index],
-  }));
+      if (candidate.length <= colorMaxChars) {
+        current = candidate;
+      } else {
+        if (current) {
+          lines.push(current);
+        }
 
-  const caption = (card: Polaroid, width: number): number => {
-    card.nameLines = wrapText(
-      picks[card.index].productName,
-      Math.floor((width - 28) / (nameSize * 0.55)),
-      2,
-    );
+        current = part;
+      }
+    });
 
-    return 18 + (card.nameLines.length - 1) * 21 + 20;
+    if (current) {
+      lines.push(current);
+    }
+
+    return lines;
   };
 
-  const bands = packPolaroids(
-    cards,
-    balancedRows(cards.length, columns),
-    usable,
-    caption,
+  // 15 peças viram 5 + 5 + 5; quando sobra, a linha incompleta fica centralizada,
+  // como na grade da galeria.
+  const rows: number[] = [];
+  let left = items.length;
+
+  while (left > 0) {
+    const size = Math.min(SHOWCASE_COLUMNS, left);
+    rows.push(size);
+    left -= size;
+  }
+
+  const captions = items.map((item) => {
+    const prices = (getProductByName(item.productName)?.sizes ?? [])
+      .map((size) => Number(size.price))
+      .filter((price) => Number.isFinite(price));
+
+    const cheapest = prices.length > 0 ? Math.min(...prices) : 0;
+
+    return {
+      nameLines: wrapText(item.productName, nameMaxChars, 2),
+      colorLines: wrapColor(formatColor(item.color)),
+      price: cheapest > 0 ? `a partir de ${formatPrice(cheapest)}` : "",
+    };
+  });
+
+  const rowStart = (row: number): number =>
+    rows.slice(0, row).reduce((total, size) => total + size, 0);
+
+  // Todas as linhas têm a mesma altura (nome e cor em duas linhas), então cada
+  // página do mostruário sai do mesmo tamanho, seja qual for o número de peças.
+  const rowHeight = photoHeight + 26 + 21 + 16 + 18 + 8;
+
+  const photos = await Promise.all(
+    items.map((item) =>
+      loadThumbnail(
+        item.images[0]?.url ?? "",
+        colWidth * DETAIL_SCALE,
+        photoHeight * DETAIL_SCALE,
+      ),
+    ),
   );
 
-  await Promise.all(
-    cards.map(async (card) => {
-      const image = picks[card.index].images[0]?.url;
-
-      card.thumbnail = image
-        ? await loadThumbnail(
-            image,
-            card.photoWidth * DETAIL_SCALE,
-            card.photoHeight * DETAIL_SCALE,
-          )
-        : null;
-    }),
-  );
-
-  const gridTop = 300;
-  const gridHeight =
-    bands.reduce((total, band) => total + band.height, 0) +
-    BAND_GAP * (bands.length - 1);
-  const footerTop = gridTop + gridHeight + 22;
-  const height = footerTop + 46 + 26;
+  // Todas as páginas do mostruário têm o mesmo tamanho: a grade sempre reserva
+  // 3 linhas, então a última página (com menos peças) sobra respiro em vez de
+  // virar uma página curta.
+  const gridTopBase = 300;
+  const fullRows = Math.max(rows.length, SHOWCASE_PAGE_SIZE / SHOWCASE_COLUMNS);
+  const gridHeight = rows.length * rowHeight + BAND_GAP * (rows.length - 1);
+  const height =
+    gridTopBase +
+    fullRows * rowHeight +
+    (fullRows - 1) * BAND_GAP +
+    22 +
+    46 +
+    26;
+  const footerTop = height - 72;
+  const gridTop =
+    gridTopBase + Math.floor((footerTop - 22 - gridTopBase - gridHeight) / 2);
 
   const badge = "Sob encomenda";
   const badgeWidth = Math.round(badge.length * 8.1 + 40);
   const footerText = `Chame no WhatsApp ${WHATSAPP_NUMBER}`;
   const footerWidth = Math.round(footerText.length * 9.4 + 44);
 
+  // Página com grade incompleta (a última, normalmente): o espaço que sobra
+  // entre as fotos e o rodapé vira um passo a passo de como encomendar.
+  const steps = [
+    "1. Escolha a peça e a cor",
+    "2. Escolha o tamanho",
+    "3. Me chame no WhatsApp",
+  ];
+  const stepsTop =
+    gridTop +
+    gridHeight +
+    Math.floor((footerTop - gridTop - gridHeight - 20) / 2) -
+    20;
+  const stepsBlock =
+    rows.length < fullRows
+      ? `<text x="${WIDTH / 2}" y="${stepsTop}" text-anchor="middle" font-family="${SERIF}" font-size="24" font-weight="600" fill="${PALETTE.primary}">Como encomendar</text>
+  ${steps
+    .map(
+      (step, i) =>
+        `<text x="${WIDTH / 2}" y="${stepsTop + 24 + i * 20}" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">${escapeXml(step)}</text>`,
+    )
+    .join("\n  ")}`
+      : "";
+
   const defs: string[] = [
     `<clipPath id="showcase-logo"><circle cx="${PAD + 40}" cy="74" r="40"/></clipPath>`,
-    `<filter id="polaroid-shadow" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#3d2b1f" flood-opacity="0.18"/></filter>`,
+    `<filter id="showcase-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#3d2b1f" flood-opacity="0.14"/></filter>`,
   ];
 
-  for (const card of cards) {
+  items.forEach((item, index) => {
     defs.push(
       gradientDef(
-        card.gradientId,
-        getColorHex(picks[card.index].color.split("-")[0] ?? ""),
+        `showcase-grad-${index}`,
+        getColorHex(item.color.split("-")[0] ?? ""),
       ),
     );
-  }
+  });
 
   const drawn: string[] = [];
 
-  for (const [bandIndex, band] of bands.entries()) {
-    const slice = cards.slice(band.start, band.start + band.size);
-    const startX = (WIDTH - band.total) / 2;
-    const bandTop =
-      gridTop +
-      bands.slice(0, bandIndex).reduce((total, b) => total + b.height, 0) +
-      BAND_GAP * bandIndex;
+  rows.forEach((size, row) => {
+    const start = rowStart(row);
+    const bandTop = gridTop + row * (rowHeight + BAND_GAP);
+    const startX = (WIDTH - (size * colWidth + ROW_GAP * (size - 1))) / 2;
 
-    let cursor = startX;
-
-    for (const card of slice) {
-      const cx = cursor + card.bboxWidth / 2;
-      const cy = bandTop + card.drop + card.height / 2;
-
-      cursor += card.bboxWidth + ROW_GAP;
-
-      const x = cx - card.width / 2;
-      const y = cy - card.height / 2;
-      const photoX = x + POLAROID.framePad;
-      const photoY = y + POLAROID.framePad;
+    for (let column = 0; column < size; column += 1) {
+      const index = start + column;
+      const caption = captions[index];
+      const x = startX + column * (colWidth + ROW_GAP);
+      const y = bandTop;
+      const photo = photos[index];
 
       defs.push(
-        `<clipPath id="${card.clipId}"><rect x="${photoX}" y="${photoY}" width="${card.photoWidth}" height="${card.photoHeight}" rx="${POLAROID.photoRadius}"/></clipPath>`,
+        `<clipPath id="showcase-clip-${index}"><rect x="${x}" y="${y}" width="${colWidth}" height="${photoHeight}" rx="14"/></clipPath>`,
       );
 
-      const nameBaseline = photoY + card.photoHeight + POLAROID.captionGap + 18;
+      const nameTop = y + photoHeight + 26;
+      const colorBaseline = nameTop + (caption.nameLines.length - 1) * 21 + 16;
       const priceBaseline =
-        nameBaseline + (card.nameLines.length - 1) * 21 + 20;
+        colorBaseline + (caption.colorLines.length - 1) * 16 + 18;
 
-      const text = `
-        ${card.nameLines
-          .map(
-            (line, lineIndex) =>
-              `<text x="${x + POLAROID.framePad}" y="${nameBaseline + lineIndex * 21}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
-          )
-          .join("")}
-        ${
-          card.price
-            ? `<text x="${x + POLAROID.framePad}" y="${priceBaseline}" font-family="${SANS}" font-size="${priceSize}" font-weight="600" fill="${PALETTE.primary}">${escapeXml(card.price)}</text>`
-            : ""
-        }`;
-
-      drawn.push(polaroidMarkup(card, cx, cy, text));
+      drawn.push(`
+  <g filter="url(#showcase-shadow)">
+    ${
+      photo
+        ? ""
+        : `<rect x="${x}" y="${y}" width="${colWidth}" height="${photoHeight}" rx="14" fill="url(#showcase-grad-${index})"/>`
     }
-  }
+    ${
+      photo
+        ? `<image href="${photo}" x="${x}" y="${y}" width="${colWidth}" height="${photoHeight}" clip-path="url(#showcase-clip-${index})"/>`
+        : ""
+    }
+    <rect x="${x}" y="${y}" width="${colWidth}" height="${photoHeight}" rx="14" fill="none" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  </g>
+  ${caption.nameLines
+    .map(
+      (line, lineIndex) =>
+        `<text x="${x}" y="${nameTop + lineIndex * 21}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+    )
+    .join("")}
+  ${caption.colorLines
+    .map(
+      (line, lineIndex) =>
+        `<text x="${x}" y="${colorBaseline + lineIndex * 16}" font-family="${SANS}" font-size="${metaSize}" fill="${PALETTE.muted}">${escapeXml(line)}</text>`,
+    )
+    .join("")}
+  ${
+    caption.price
+      ? `<text x="${x}" y="${priceBaseline}" font-family="${SANS}" font-size="${priceSize}" font-weight="600" fill="${PALETTE.primary}">${escapeXml(caption.price)}</text>`
+      : ""
+  }`);
+    }
+  });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * DETAIL_SCALE}" height="${height * DETAIL_SCALE}" viewBox="0 0 ${WIDTH} ${height}">
   <defs>${defs.join("")}</defs>
@@ -948,13 +830,26 @@ export async function buildShowcaseSvg(): Promise<string> {
   <rect x="${WIDTH - PAD - badgeWidth}" y="52" width="${badgeWidth}" height="44" rx="22" fill="${PALETTE.secondary}"/>
   <text x="${WIDTH - PAD - badgeWidth / 2}" y="80" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="600" fill="#ffffff">${escapeXml(badge)}</text>
 
+  ${
+    pages > 1
+      ? `<text x="${WIDTH - PAD}" y="122" text-anchor="end" font-family="${SANS}" font-size="13" fill="${PALETTE.muted}">Página ${safePage + 1} de ${pages}</text>`
+      : ""
+  }
+
   <path d="${wavyLine(PAD, WIDTH - PAD, 132)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
 
-  <text x="${WIDTH / 2}" y="204" text-anchor="middle" font-family="${SERIF}" font-size="38" font-weight="600" fill="${PALETTE.foreground}">Não é bem como você queria?</text>
+  ${
+    safePage === 0
+      ? `<text x="${WIDTH / 2}" y="204" text-anchor="middle" font-family="${SERIF}" font-size="38" font-weight="600" fill="${PALETTE.foreground}">Não é bem como você queria?</text>
   <text x="${WIDTH / 2}" y="244" text-anchor="middle" font-family="${SERIF}" font-size="32" font-weight="600" fill="${PALETTE.primary}">Encomende do seu jeito!</text>
-  <text x="${WIDTH / 2}" y="272" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Tapetes, bolsas e mesa posta do tamanho e da cor que você escolher — veja mais peças no site e no Instagram e me chame no WhatsApp</text>
+  <text x="${WIDTH / 2}" y="272" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Tapetes, bolsas e mesa posta do tamanho e da cor que você escolher — abaixo, o mostruário</text>`
+      : `<text x="${WIDTH / 2}" y="240" text-anchor="middle" font-family="${SERIF}" font-size="30" font-weight="600" fill="${PALETTE.foreground}">Mais peças do mostruário</text>
+  <text x="${WIDTH / 2}" y="272" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Continuação: encomende do tamanho e da cor que preferir</text>`
+  }
 
   ${drawn.join("")}
+
+  ${stepsBlock}
 
   <path d="${wavyLine(PAD, WIDTH - PAD, footerTop)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
 
@@ -962,7 +857,6 @@ export async function buildShowcaseSvg(): Promise<string> {
   <text x="${WIDTH / 2}" y="${footerTop + 48}" text-anchor="middle" font-family="${SANS}" font-size="17" font-weight="600" fill="#ffffff">${escapeXml(footerText)}</text>
 </svg>`;
 }
-
 // Última página do PDF: "Entre em contato" com os quatro QR (WhatsApp,
 // Instagram, site e Pix) e o dado de cada canal escrito abaixo. Página mais
 // alta que o card, e QR grande: o pouco padding que resta é só respiro.

@@ -71,6 +71,8 @@ type ContactResponse = {
 };
 
 type ShowcaseResponse = {
+  page: number;
+  pages: number;
   svg: string;
 };
 
@@ -110,6 +112,9 @@ export async function downloadReadyPackage(
     return `/api/folheto${params.size > 0 ? `?${params.toString()}` : ""}`;
   };
 
+  // O mostruário também vem fatiado: a primeira resposta diz quantas páginas há.
+  const showcaseUrl = (page: number) => `/api/folheto/encomenda?page=${page}`;
+
   const first = await fetchJson<FolhetoResponse>(folhetoUrl(0));
 
   const [otherPages, cards, showcase, contact] = await Promise.all([
@@ -128,16 +133,22 @@ export async function downloadReadyPackage(
         ),
       ),
     ),
-    fetchJson<ShowcaseResponse>("/api/folheto/encomenda"),
+    fetchJson<ShowcaseResponse>(showcaseUrl(0)).then(async (showcase) => {
+      const rest = await Promise.all(
+        Array.from({ length: showcase.pages - 1 }, (_, page) =>
+          fetchJson<ShowcaseResponse>(showcaseUrl(page + 1)).then(
+            (pageData) => pageData.svg,
+          ),
+        ),
+      );
+
+      return [showcase.svg, ...rest];
+    }),
     fetchJson<ContactResponse>("/api/folheto/contact"),
   ]);
 
   // Folheto (1+ páginas), um card por peça, o mostruário e o contato no final.
-  const svgs = [first.folhetoSvg, ...otherPages, ...cards];
-
-  if (showcase.svg) {
-    svgs.push(showcase.svg);
-  }
+  const svgs = [first.folhetoSvg, ...otherPages, ...cards, ...showcase];
 
   svgs.push(contact.svg);
 

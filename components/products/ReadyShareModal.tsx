@@ -6,7 +6,7 @@ import { FaCheck, FaFilePdf, FaMinus, FaTimes } from "react-icons/fa";
 
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
-import { FOLHETO_PAGE_SIZE } from "@/lib/folhetoSelection";
+import { countShowcasePages, FOLHETO_PAGE_SIZE } from "@/lib/folhetoSelection";
 import { downloadReadyPackage } from "@/utils/flyerPackage";
 import { formatColor } from "@/utils/format";
 
@@ -40,12 +40,13 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   });
 
   const includedItems = items.filter((item) => excluded[item.index] !== true);
-  // Folheto de 9 em 9 peças, um card por peça, o mostruário "Sob encomenda" e
-  // a página de contato no final.
+  // Folheto de 9 em 9 peças, um card por peça, o mostruário "Sob encomenda"
+  // (12 peças por página) e a página de contato no final.
   const totalPages =
     Math.ceil(includedItems.length / FOLHETO_PAGE_SIZE) +
     includedItems.length +
-    2;
+    countShowcasePages() +
+    1;
 
   const toggleItem = (index: number) => {
     setExcluded((current) => ({ ...current, [index]: !current[index] }));
