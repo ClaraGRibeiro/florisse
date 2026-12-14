@@ -5,12 +5,12 @@ const tableware = [
   {
     name: "Sousplat Tradicional",
     category: "Mesa Posta",
+    sales: 2,
 
     sizes: [
       {
         label: "37 cm",
         price: 25,
-        sales: 2,
       },
       {
         label: "KIT 6 peças: 6 (37 cm)",
@@ -42,12 +42,12 @@ const tableware = [
   {
     name: "Trilho Tradicional",
     category: "Mesa Posta",
+    sales: 0,
 
     sizes: [
       {
         label: "100 × 25 cm",
         price: 45,
-        sales: 0,
       },
     ],
 
@@ -71,12 +71,12 @@ const tableware = [
   {
     name: "Sousplat Encanto",
     category: "Mesa Posta",
+    sales: 0,
 
     sizes: [
       {
         label: "37 cm",
         price: 25,
-        sales: 0,
       },
       {
         label: "KIT 6 peças: 6 (37 cm)",
@@ -119,12 +119,12 @@ const tableware = [
   // {
   //   name: "Sousplat Concha",
   //   category: "Mesa Posta",
+  //   sales: 0,
 
   //   sizes: [
   //     {
   //       label: "37 cm",
   //       price: 30,
-  //       sales: 0,
   //     },
   //     {
   //       label: "KIT 6 peças: 6 (37 cm)",
@@ -149,12 +149,12 @@ const tableware = [
   {
     name: "Trilho Losango",
     category: "Mesa Posta",
+    sales: 0,
 
     sizes: [
       {
         label: "120 × 35 cm",
         price: 85,
-        sales: 0,
       },
     ],
 
@@ -182,12 +182,12 @@ const tableware = [
   {
     name: "Trilho Floral",
     category: "Mesa Posta",
+    sales: 1,
 
     sizes: [
       {
         label: "110 × 40 cm",
         price: 135,
-        sales: 1,
       },
     ],
 

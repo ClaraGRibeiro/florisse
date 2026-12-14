@@ -115,32 +115,32 @@ export default function Products({
           }))
       : [];
 
-  const sortedProducts = 
-  category === "Pronta Entrega"
-    ? filteredProducts
-    : [...filteredProducts].sort((a, b) => {
-    switch (sort) {
-      case "menor-preco":
-        return a.sizes[0].price - b.sizes[0].price;
+  const sortedProducts =
+    category === "Pronta Entrega"
+      ? filteredProducts
+      : [...filteredProducts].sort((a, b) => {
+          switch (sort) {
+            case "menor-preco":
+              return a.sizes[0].price - b.sizes[0].price;
 
-      case "maior-preco":
-        return b.sizes[0].price - a.sizes[0].price;
+            case "maior-preco":
+              return b.sizes[0].price - a.sizes[0].price;
 
-      case "az":
-        return a.name.localeCompare(b.name, "pt-BR", {
-          sensitivity: "base",
+            case "az":
+              return a.name.localeCompare(b.name, "pt-BR", {
+                sensitivity: "base",
+              });
+
+            case "za":
+              return b.name.localeCompare(a.name, "pt-BR", {
+                sensitivity: "base",
+              });
+
+            case "relevancia":
+            default:
+              return (b.sales ?? 0) - (a.sales ?? 0);
+          }
         });
-
-      case "za":
-        return b.name.localeCompare(a.name, "pt-BR", {
-          sensitivity: "base",
-        });
-
-      case "relevancia":
-      default:
-        return (b.totalSales ?? 0) - (a.totalSales ?? 0);
-    }
-  });
 
   return (
     <motion.section

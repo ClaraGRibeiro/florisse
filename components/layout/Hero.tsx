@@ -132,8 +132,8 @@ export default function Hero({ bestSelling, formatPath }: HeroProps) {
                   </h3>
 
                   <p className="mt-1 text-xs text-white/80 sm:text-sm">
-                    {bestSelling.totalSales}{" "}
-                    {bestSelling.totalSales === 1
+                    {bestSelling.sales ?? 0}{" "}
+                    {(bestSelling.sales ?? 0) === 1
                       ? "peça vendida"
                       : "peças vendidas"}
                   </p>

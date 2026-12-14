@@ -31,7 +31,6 @@ export default function ProductClient({ slug }: ProductClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-
   const products = getProducts();
   const { addToCart } = useCart();
 
@@ -367,7 +366,7 @@ Gostaria de confirmar o pedido e o frete.`;
               imageSrc={imageSrc}
               images={images}
               selectedImage={selectedImage}
-              totalSales={product.totalSales ?? 0}
+              sales={product.sales ?? 0}
               currentPrice={currentSize.price}
               originalPrice={
                 currentSize.noDiscount

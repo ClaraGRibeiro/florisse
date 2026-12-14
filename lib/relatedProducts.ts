@@ -194,7 +194,7 @@ export function getRelatedProductsForCart(
         score += 30 + Math.min(sharedColors, 2) * 10;
       }
 
-      score += Math.min(product.totalSales ?? 0, 20);
+      score += Math.min(product.sales ?? 0, 20);
 
       return { product, score, index };
     })

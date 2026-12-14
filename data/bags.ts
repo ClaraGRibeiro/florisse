@@ -2,11 +2,11 @@ const bags = [
   {
     name: "Bolsa Redinha",
     category: "Bolsas",
+    sales: 1,
     sizes: [
       {
         label: "30 × 30 × 10 cm",
         price: 80,
-        sales: 1,
       },
     ],
     colors: ["verde militar"],
@@ -22,11 +22,11 @@ const bags = [
   {
     name: "Bolsa Hobo",
     category: "Bolsas",
+    sales: 1,
     sizes: [
       {
         label: "40 × 40 × 10 cm",
         price: 180,
-        sales: 1,
       },
     ],
     colors: ["cru-bege"],

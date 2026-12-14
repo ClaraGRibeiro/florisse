@@ -12,11 +12,11 @@ export interface ProductSize {
   label: string;
   price: number;
   noDiscount?: number;
-  sales?: number;
 }
 
 export interface Product {
-  totalSales?: number;
+  // Vendas do modelo inteiro — não por tamanho.
+  sales?: number;
   name: string;
   category: string;
 

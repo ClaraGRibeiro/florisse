@@ -1,8 +1,6 @@
 import productsData from "@/data/products";
 
 import { getColorHex } from "@/lib/colors";
-import { getTotalSales } from "@/lib/pricing";
-
 import { Product, ReadyProduct } from "@/types/product";
 
 import { formatPath } from "@/utils/format";
@@ -28,7 +26,7 @@ function normalizeProduct(product: RawProduct): Product {
     sizes: product.sizes,
     colors,
     images,
-    totalSales: getTotalSales(product),
+    sales: product.sales ?? 0,
   };
 }
 
@@ -49,7 +47,8 @@ export function getProductBySlug(slug: string): Product | undefined {
 export function getProductByName(name: string): Product | undefined {
   return products.find(
     (product) =>
-      product.name === name || getProductSlug(product.name) === getProductSlug(name),
+      product.name === name ||
+      getProductSlug(product.name) === getProductSlug(name),
   );
 }
 
@@ -63,7 +62,7 @@ export function getProductsByCategory(category: string): Product[] {
 
 export function getBestSelling(): Product {
   return products.reduce((best, product) => {
-    if ((product.totalSales ?? 0) > (best.totalSales ?? 0)) {
+    if ((product.sales ?? 0) > (best.sales ?? 0)) {
       return product;
     }
 
@@ -75,7 +74,7 @@ export function getBestSellingByCategory(): Record<string, Product> {
   return products.reduce<Record<string, Product>>((acc, product) => {
     const current = acc[product.category];
 
-    if (!current || (product.totalSales ?? 0) > (current.totalSales ?? 0)) {
+    if (!current || (product.sales ?? 0) > (current.sales ?? 0)) {
       acc[product.category] = product;
     }
 

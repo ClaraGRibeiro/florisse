@@ -13,7 +13,7 @@ type ProductGalleryProps = {
   images: ProductImage[];
   selectedImage: number;
 
-  totalSales?: number;
+  sales?: number;
   currentPrice?: number;
   originalPrice?: number;
 
@@ -27,7 +27,7 @@ export default function ProductGallery({
   imageSrc,
   images,
   selectedImage,
-  totalSales = 0,
+  sales = 0,
   currentPrice,
   originalPrice,
   onPreviousImage,
@@ -103,9 +103,9 @@ export default function ProductGallery({
           </div>
         )}
 
-        {totalSales > 0 && (
+        {sales > 0 && (
           <div className="bg-background/90 text-primary absolute top-4 left-4 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase shadow-sm backdrop-blur-md">
-            {totalSales} {totalSales > 1 ? "vendidos" : "vendido"}
+            {sales} {sales > 1 ? "vendidos" : "vendido"}
           </div>
         )}
 

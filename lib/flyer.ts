@@ -22,6 +22,7 @@ const WIDTH = 1080;
 // detalhe real — só pixels interpolados.
 const DETAIL_SCALE = 2;
 const PAD = 36;
+const GAP = 16;
 const HEADER_HEIGHT = 150;
 const FOOTER_HEIGHT = 92;
 
@@ -62,6 +63,20 @@ const TAPE_ANGLE = [7, -9, 5];
 // Respiro mínimo entre polaroids da mesma linha e entre linhas.
 const ROW_GAP = 20;
 const BAND_GAP = 24;
+
+// Respiração dentro do bloco de texto de cada card do folheto
+// (foto → nome → tamanho → cor → bolhas de preço).
+const SPACING = {
+  imageGap: 24,
+  nameOffset: 24,
+  nameLineStep: 22,
+  nameSizeGap: 26,
+  sizeLineStep: 22,
+  sizeColorGap: 24,
+  colorPillGap: 16,
+  pillHeight: 32,
+  bottomPad: 12,
+};
 
 const SERIF = "Georgia, 'Times New Roman', 'DejaVu Serif', serif";
 const SANS =
@@ -403,68 +418,55 @@ export async function buildFlyerSvg(
   },
 ): Promise<string> {
   const columns = items.length <= 2 ? 2 : 3;
-  const usable = WIDTH - PAD * 2;
-  const colWidth = (usable - ROW_GAP * (columns - 1)) / columns;
-
-  const nameSize = columns === 3 ? 18 : 21;
-  const metaSize = columns === 3 ? 13 : 15;
-  const colorSize = columns === 3 ? 12 : 14;
-  const priceSize = columns === 3 ? 19 : 22;
-  const dotRadius = columns === 3 ? 8 : 10;
-
-  const cards: Polaroid[] = items.map((item, index) => ({
-    ...makePolaroid(
-      index,
-      Math.round(colWidth * SIZE_PATTERN[index % SIZE_PATTERN.length]),
-      "folheto",
-    ),
-    colorText: formatColor(item.readyColor),
-    price: formatPrice(item.readyPrice),
-    quantityText:
-      item.readyQuantity > 1
-        ? `${item.readyQuantity} disponíveis`
-        : "1 disponível",
-  }));
-
-  // O texto quebra conforme o tamanho da polaroid, e isso muda a altura dela.
-  const caption = (card: Polaroid, width: number): number => {
-    const item = items[card.index];
-
-    card.nameLines = wrapText(
-      item.name,
-      Math.floor((width - 28) / (nameSize * 0.55)),
-      2,
-    );
-    card.metaLines = wrapSizeText(
-      item.readySize,
-      Math.floor((width - 28) / (metaSize * 0.55)),
-    );
-
-    return (
-      18 +
-      (card.nameLines.length - 1) * 21 +
-      19 +
-      (card.metaLines.length - 1) * 18 +
-      18 +
-      22
-    );
-  };
-
-  const bands = packPolaroids(
-    cards,
-    balancedRows(cards.length, columns),
-    usable,
-    caption,
+  const cardWidth = Math.floor(
+    (WIDTH - PAD * 2 - GAP * (columns - 1)) / columns,
   );
+  const innerImageWidth = cardWidth - 20;
+  const innerImageHeight = Math.round(innerImageWidth * IMAGE_RATIO);
 
-  // Folheto: as polaroids começam um pouco abaixo do cabeçalho para a fita
-  // colada no topo não encostar na linha de "costura".
-  const gridTop = HEADER_HEIGHT + 24;
+  const nameSize = columns === 3 ? 19 : 22;
+  const nameChars = Math.floor((cardWidth - 28) / (nameSize * 0.55));
+  const sizeMetaSize = columns === 3 ? 15 : 17;
+  const colorMetaSize = columns === 3 ? 13 : 15;
+  const priceSize = columns === 3 ? 20 : 24;
 
-  const gridHeight =
-    bands.reduce((total, band) => total + band.height, 0) +
-    BAND_GAP * (bands.length - 1);
-  const height = gridTop + gridHeight + FOOTER_HEIGHT;
+  const defs: string[] = [
+    `<clipPath id="folheto-logo"><circle cx="${PAD + 40}" cy="74" r="40"/></clipPath>`,
+  ];
+
+  const prepared = await Promise.all(
+    items.map(async (item, index) => {
+      const gradientId = `folheto-grad-${index}`;
+      const colorHex = getColorHex(item.readyColor);
+
+      defs.push(gradientDef(gradientId, colorHex));
+
+      const image = item.images[item.readyColor]?.[0]?.url;
+      const thumbnail = image
+        ? await loadThumbnail(
+            image,
+            innerImageWidth * DETAIL_SCALE,
+            innerImageHeight * DETAIL_SCALE,
+          )
+        : null;
+
+      const colorText = formatColor(item.readyColor);
+      const sizeLines = wrapSizeText(
+        item.readySize,
+        Math.floor((cardWidth - 28) / (sizeMetaSize * 0.55)),
+      );
+
+      return {
+        item,
+        thumbnail,
+        gradientId,
+        nameLines: wrapText(item.name, nameChars, 2),
+        sizeLines,
+        colorText,
+        price: formatPrice(item.readyPrice),
+      };
+    }),
+  );
 
   const logo = await loadThumbnail(
     "/logo.webp",
@@ -472,100 +474,117 @@ export async function buildFlyerSvg(
     80 * DETAIL_SCALE,
   );
 
-  await Promise.all(
-    cards.map(async (card) => {
-      const item = items[card.index];
-      const image = item.images[item.readyColor]?.[0]?.url;
+  const rows = Math.max(1, Math.ceil(prepared.length / columns));
 
-      card.thumbnail = image
-        ? await loadThumbnail(
-            image,
-            card.photoWidth * DETAIL_SCALE,
-            card.photoHeight * DETAIL_SCALE,
-          )
-        : null;
-    }),
-  );
+  const rowHeights: number[] = [];
 
-  const defs: string[] = [
-    `<clipPath id="folheto-logo"><circle cx="${PAD + 40}" cy="74" r="40"/></clipPath>`,
-    `<filter id="polaroid-shadow" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#3d2b1f" flood-opacity="0.18"/></filter>`,
-  ];
+  for (let row = 0; row < rows; row++) {
+    const slice = prepared.slice(row * columns, (row + 1) * columns);
+    const longestName = Math.max(...slice.map((card) => card.nameLines.length));
+    const longestSize = Math.max(...slice.map((card) => card.sizeLines.length));
 
-  for (const card of cards) {
-    defs.push(
-      gradientDef(card.gradientId, getColorHex(items[card.index].readyColor)),
+    const textStrip =
+      SPACING.nameOffset +
+      (longestName - 1) * SPACING.nameLineStep +
+      SPACING.nameSizeGap +
+      (longestSize - 1) * SPACING.sizeLineStep +
+      SPACING.sizeColorGap +
+      SPACING.colorPillGap +
+      SPACING.pillHeight +
+      SPACING.bottomPad;
+
+    rowHeights.push(innerImageHeight + SPACING.imageGap + textStrip);
+  }
+
+  const gridHeight =
+    rowHeights.reduce((total, height) => total + height, 0) + GAP * (rows - 1);
+  const height = HEADER_HEIGHT + gridHeight + FOOTER_HEIGHT;
+
+  const rowTops: number[] = [];
+
+  for (let row = 0; row < rows; row++) {
+    rowTops.push(
+      HEADER_HEIGHT +
+        rowHeights.slice(0, row).reduce((total, height) => total + height, 0) +
+        GAP * row,
     );
   }
 
-  const drawn: string[] = [];
+  const cards: string[] = [];
 
-  for (const [bandIndex, band] of bands.entries()) {
-    const slice = cards.slice(band.start, band.start + band.size);
-    const startX = (WIDTH - band.total) / 2;
-    const bandTop =
-      gridTop +
-      bands.slice(0, bandIndex).reduce((total, b) => total + b.height, 0) +
-      BAND_GAP * bandIndex;
+  for (const [index, card] of prepared.entries()) {
+    const row = Math.floor(index / columns);
+    const column = index % columns;
+    const x = PAD + column * (cardWidth + GAP);
+    const y = rowTops[row];
+    const cardHeight = rowHeights[row];
+    const clipId = `folheto-clip-${index}`;
 
-    let cursor = startX;
+    defs.push(
+      `<clipPath id="${clipId}"><rect x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" rx="16"/></clipPath>`,
+    );
 
-    for (const card of slice) {
-      const cx = cursor + card.bboxWidth / 2;
-      const cy = bandTop + card.drop + card.height / 2;
+    const textTop = y + innerImageHeight + SPACING.imageGap;
+    const priceWidth = Math.round(card.price.length * (priceSize * 0.55) + 26);
+    const qtyLabel = card.item.readyQuantity > 1 ? "disponíveis" : "disponível";
+    const qtyText = `${card.item.readyQuantity} ${qtyLabel}`;
+    const qtySize = columns === 3 ? 15 : 17;
+    const qtyWidth = Math.round(qtyText.length * 8 + 24);
 
-      cursor += card.bboxWidth + ROW_GAP;
+    const qtyFits = priceWidth + qtyWidth + 12 <= cardWidth - 24;
 
-      const x = cx - card.width / 2;
-      const y = cy - card.height / 2;
-      const photoX = x + POLAROID.framePad;
-      const photoY = y + POLAROID.framePad;
+    const sizeBaseline =
+      textTop +
+      SPACING.nameOffset +
+      (card.nameLines.length - 1) * SPACING.nameLineStep +
+      SPACING.nameSizeGap;
+    const colorBaseline =
+      sizeBaseline +
+      (card.sizeLines.length - 1) * SPACING.sizeLineStep +
+      SPACING.sizeColorGap;
+    const dotRadius = columns === 3 ? 9 : 11;
+    const dotCenterX = x + 14 + dotRadius;
+    const dotCenterY = colorBaseline - 6;
+    const pillTop = y + cardHeight - SPACING.pillHeight - SPACING.bottomPad;
+    const pillBaseline = pillTop + SPACING.pillHeight / 2 + 5;
 
-      defs.push(
-        `<clipPath id="${card.clipId}"><rect x="${photoX}" y="${photoY}" width="${card.photoWidth}" height="${card.photoHeight}" rx="${POLAROID.photoRadius}"/></clipPath>`,
-      );
+    cards.push(`
+      <rect x="${x}" y="${y}" width="${cardWidth}" height="${cardHeight}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
 
-      const nameBaseline = photoY + card.photoHeight + POLAROID.captionGap + 18;
-      const sizeBaseline = nameBaseline + (card.nameLines.length - 1) * 21 + 19;
-      const colorBaseline =
-        sizeBaseline + (card.metaLines.length - 1) * 18 + 18;
-      const priceBaseline = colorBaseline + 22;
+      ${
+        card.thumbnail
+          ? `<image href="${card.thumbnail}" x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" clip-path="url(#${clipId})"/>`
+          : `<rect x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" rx="16" fill="url(#${card.gradientId})"/>`
+      }
 
-      const priceWidth = Math.round(card.price.length * (priceSize * 0.55));
-      const quantityWidth = Math.round(
-        card.quantityText.length * (colorSize * 0.55),
-      );
-      const quantityFits =
-        priceWidth + quantityWidth + 24 <= card.width - POLAROID.framePad * 2;
+      ${card.nameLines
+        .map(
+          (line, lineIndex) =>
+            `<text x="${x + 14}" y="${textTop + SPACING.nameOffset + lineIndex * SPACING.nameLineStep}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+        )
+        .join("")}
 
-      const text = `
-        ${card.nameLines
-          .map(
-            (line, lineIndex) =>
-              `<text x="${x + POLAROID.framePad}" y="${nameBaseline + lineIndex * 21}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
-          )
-          .join("")}
+      ${card.sizeLines
+        .map(
+          (line, lineIndex) =>
+            `<text x="${x + 14}" y="${sizeBaseline + lineIndex * SPACING.sizeLineStep}" font-family="${SANS}" font-size="${sizeMetaSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+        )
+        .join("")}
 
-        ${card.metaLines
-          .map(
-            (line, lineIndex) =>
-              `<text x="${x + POLAROID.framePad}" y="${sizeBaseline + lineIndex * 18}" font-family="${SANS}" font-size="${metaSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
-          )
-          .join("")}
+      <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius + 2}" fill="none" stroke="${PALETTE.border}" stroke-width="1.2"/>
+      <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius}" fill="url(#${card.gradientId})" stroke="${PALETTE.background}" stroke-width="2"/>
+      <text x="${x + 14 + dotRadius * 2 + 10}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorMetaSize}" fill="${PALETTE.muted}">${escapeXml(card.colorText)}</text>
 
-        <circle cx="${x + POLAROID.framePad + dotRadius}" cy="${colorBaseline - 6}" r="${dotRadius + 2}" fill="none" stroke="${PALETTE.border}" stroke-width="1.2"/>
-        <circle cx="${x + POLAROID.framePad + dotRadius}" cy="${colorBaseline - 6}" r="${dotRadius}" fill="url(#${card.gradientId})" stroke="${card.paper}" stroke-width="2"/>
-        <text x="${x + POLAROID.framePad + dotRadius * 2 + 9}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorSize}" fill="${PALETTE.muted}">${escapeXml(card.colorText)}</text>
+      <rect x="${x + 12}" y="${pillTop}" width="${priceWidth}" height="${SPACING.pillHeight}" rx="12" fill="${PALETTE.primary}"/>
+      <text x="${x + 12 + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="600" fill="#ffffff">${escapeXml(card.price)}</text>
 
-        <text x="${x + POLAROID.framePad}" y="${priceBaseline}" font-family="${SERIF}" font-size="${priceSize}" font-weight="700" fill="${PALETTE.primary}">${escapeXml(card.price)}/un</text>
-        ${
-          quantityFits
-            ? `<text x="${x + card.width - POLAROID.framePad}" y="${priceBaseline}" text-anchor="end" font-family="${SANS}" font-size="${colorSize}" font-weight="600" fill="${PALETTE.secondary}">${escapeXml(card.quantityText)}</text>`
-            : ""
-        }`;
-
-      drawn.push(polaroidMarkup(card, cx, cy, text));
-    }
+      ${
+        qtyFits
+          ? `<rect x="${x + cardWidth - 12 - qtyWidth}" y="${pillTop}" width="${qtyWidth}" height="${SPACING.pillHeight}" rx="12" fill="${PALETTE.secondary}"/>
+      <text x="${x + cardWidth - 12 - qtyWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SANS}" font-size="${qtySize}" font-weight="600" fill="#ffffff">${escapeXml(qtyText)}</text>`
+          : `<text x="${x + cardWidth - 14}" y="${pillBaseline}" text-anchor="end" font-family="${SANS}" font-size="14" font-weight="600" fill="${PALETTE.secondary}">${escapeXml(qtyText)}</text>`
+      }
+    `);
   }
 
   const badge = `${meta.badgeCount} ${meta.badgeCount > 1 ? "peças prontas para levar" : "peça pronta para levar"}`;
@@ -575,7 +594,7 @@ export async function buildFlyerSvg(
 
   const footerText = `Chame no WhatsApp ${WHATSAPP_NUMBER}`;
   const footerWidth = Math.round(footerText.length * 9.4 + 44);
-  const footerTop = gridTop + gridHeight + 22;
+  const footerTop = HEADER_HEIGHT + gridHeight + 22;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * DETAIL_SCALE}" height="${height * DETAIL_SCALE}" viewBox="0 0 ${WIDTH} ${height}">
   <defs>${defs.join("")}</defs>
@@ -603,11 +622,11 @@ export async function buildFlyerSvg(
       : ""
   }
 
-  <path d="${wavyLine(PAD, WIDTH - PAD, 132)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
+  <line x1="${PAD}" y1="132" x2="${WIDTH - PAD}" y2="132" stroke="${PALETTE.border}" stroke-width="1.2"/>
 
-  ${drawn.join("")}
+  ${cards.join("")}
 
-  <path d="${wavyLine(PAD, WIDTH - PAD, footerTop)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
+  <line x1="${PAD}" y1="${footerTop}" x2="${WIDTH - PAD}" y2="${footerTop}" stroke="${PALETTE.border}" stroke-width="1.2"/>
 
   <rect x="${WIDTH / 2 - footerWidth / 2}" y="${footerTop + 18}" width="${footerWidth}" height="46" rx="23" fill="${PALETTE.primary}"/>
   <text x="${WIDTH / 2}" y="${footerTop + 48}" text-anchor="middle" font-family="${SANS}" font-size="17" font-weight="600" fill="#ffffff">${escapeXml(footerText)}</text>

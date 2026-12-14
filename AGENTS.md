@@ -7,3 +7,24 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Catalogo: como funcionam as vendas
+
+As vendas são do **modelo inteiro**, nunca por tamanho.
+
+```ts
+{
+  name: "Tapete Janine",
+  category: "Tapetes",
+  sales: 13, // vendas gerais do modelo
+  sizes: [
+    { label: "70 × 50 cm", price: 50 },
+    { label: "170 × 50 cm", price: 110 },
+  ],
+  colors: [...],
+  images: {...},
+}
+```
+
+- `sales` fica no produto (`data/rugs.ts`, `data/tableware.ts`, `data/bags.ts`) e é lido em `lib/products.ts`, `lib/relatedProducts.ts`, `components/products/ProductCard.tsx`, `components/product/ProductGallery.tsx`, `components/layout/Hero.tsx` e `components/layout/Products.tsx`.
+- `sizes` não tem campo `sales`: só `label`, `price` e `noDiscount` (kit).

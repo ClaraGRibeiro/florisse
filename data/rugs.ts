@@ -5,22 +5,20 @@ const rugs = [
   {
     name: "Tapete Sara",
     category: "Tapetes",
+    sales: 0,
 
     sizes: [
       {
         label: "65 × 45 cm",
         price: 30,
-        sales: 0,
       },
       {
         label: "100 × 45 cm",
         price: 70,
-        sales: 0,
       },
       {
         label: "120 × 45 cm",
         price: 95,
-        sales: 0,
       },
       {
         label: "KIT 2 peças: (100 × 45 cm)",
@@ -54,22 +52,20 @@ const rugs = [
   {
     name: "Tapete Cléo",
     category: "Tapetes",
+    sales: 4,
 
     sizes: [
       {
         label: "65 × 45 cm",
         price: 30,
-        sales: 4,
       },
       {
         label: "100 × 45 cm",
         price: 70,
-        sales: 0,
       },
       {
         label: "120 × 45 cm",
         price: 95,
-        sales: 0,
       },
       {
         label: "KIT 2 peças: (100 × 45 cm)",
@@ -117,22 +113,20 @@ const rugs = [
   {
     name: "Tapete Cris",
     category: "Tapetes",
+    sales: 4,
 
     sizes: [
       {
         label: "65 × 45 cm",
         price: 40,
-        sales: 4,
       },
       {
         label: "100 × 45 cm",
         price: 85,
-        sales: 0,
       },
       {
         label: "120 × 45 cm",
         price: 105,
-        sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 45 cm)",
@@ -176,22 +170,20 @@ const rugs = [
   {
     name: "Tapete Nina",
     category: "Tapetes",
+    sales: 9,
 
     sizes: [
       {
         label: "65 × 45 cm",
         price: 40,
-        sales: 9,
       },
       {
         label: "100 × 45 cm",
         price: 85,
-        sales: 0,
       },
       {
         label: "120 × 45 cm",
         price: 105,
-        sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 45 cm)",
@@ -205,7 +197,13 @@ const rugs = [
       },
     ],
 
-    colors: ["vermelho", "malva-bordo", "preto-vermelho", "preto-cinza", "cru-verde militar-vermelho"],
+    colors: [
+      "vermelho",
+      "malva-bordo",
+      "preto-vermelho",
+      "preto-cinza",
+      "cru-verde militar-vermelho",
+    ],
 
     images: {
       vermelho: [
@@ -242,7 +240,7 @@ const rugs = [
           alt: "65 × 45 cm",
         },
       ],
-"preto-cinza": [
+      "preto-cinza": [
         {
           url: "/products/rugs/tapete-nina/preto-cinza.jpg",
           alt: "65 × 45 cm",
@@ -252,7 +250,7 @@ const rugs = [
           alt: "65 × 45 cm",
         },
       ],
-"cru-verde militar-vermelho": [
+      "cru-verde militar-vermelho": [
         {
           url: "/products/rugs/tapete-nina/cru-verde militar-vermelho.jpg",
           alt: "65 × 45 cm",
@@ -269,22 +267,20 @@ const rugs = [
   {
     name: "Tapete Janine",
     category: "Tapetes",
+    sales: 13,
 
     sizes: [
       {
         label: "70 × 50 cm",
         price: 55,
-        sales: 7,
       },
       {
         label: "100 × 50 cm",
         price: 110,
-        sales: 5,
       },
       {
         label: "120 × 50 cm",
         price: 135,
-        sales: 1,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
@@ -380,22 +376,20 @@ const rugs = [
   {
     name: "Tapete Gisele",
     category: "Tapetes",
+    sales: 1,
 
     sizes: [
       {
         label: "70 × 50 cm",
         price: 55,
-        sales: 0,
       },
       {
         label: "100 × 50 cm",
         price: 110,
-        sales: 0,
       },
       {
         label: "120 × 50 cm",
         price: 135,
-        sales: 1,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
@@ -435,22 +429,20 @@ const rugs = [
   {
     name: "Tapete Aline",
     category: "Tapetes",
+    sales: 4,
 
     sizes: [
       {
         label: "70 × 50 cm",
         price: 75,
-        sales: 4,
       },
       {
         label: "100 × 50 cm",
         price: 150,
-        sales: 0,
       },
       {
         label: "120 × 50 cm",
         price: 185,
-        sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
@@ -502,22 +494,20 @@ const rugs = [
   {
     name: "Tapete Home",
     category: "Tapetes",
+    sales: 1,
 
     sizes: [
       {
         label: "70 × 50 cm",
         price: 65,
-        sales: 0,
       },
       {
         label: "100 × 50 cm",
         price: 130,
-        sales: 0,
       },
       {
         label: "120 × 50 cm",
         price: 160,
-        sales: 1,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
@@ -551,22 +541,20 @@ const rugs = [
   {
     name: "Tapete Harmonia",
     category: "Tapetes",
+    sales: 2,
 
     sizes: [
       {
         label: "70 × 50 cm",
         price: 65,
-        sales: 0,
       },
       {
         label: "100 × 50 cm",
         price: 130,
-        sales: 2,
       },
       {
         label: "120 × 50 cm",
         price: 160,
-        sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
@@ -600,22 +588,20 @@ const rugs = [
   {
     name: "Tapete Hexágono",
     category: "Tapetes",
+    sales: 1,
 
     sizes: [
       {
         label: "70 × 50 cm",
         price: 70,
-        sales: 0,
       },
       {
         label: "100 × 50 cm",
         price: 140,
-        sales: 0,
       },
       {
         label: "120 × 50 cm",
         price: 165,
-        sales: 1,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
@@ -645,12 +631,12 @@ const rugs = [
   {
     name: "Tapete Léia Meia-Lua",
     category: "Tapetes",
+    sales: 0,
 
     sizes: [
       {
         label: "100 × 50 cm",
         price: 150,
-        sales: 0,
       },
     ],
 
@@ -688,17 +674,16 @@ const rugs = [
   {
     name: "Tapete Maravilha",
     category: "Tapetes",
+    sales: 1,
 
     sizes: [
       {
         label: "100 cm",
         price: 250,
-        sales: 1,
       },
       {
         label: "150 cm",
         price: 560,
-        sales: 0,
       },
     ],
 

@@ -46,7 +46,7 @@ export function ProductCard({
 
   const isBestSelling =
     bestSellingByCategory[product.category]?.name === product.name &&
-    (product.totalSales ?? 0) > 0;
+    (product.sales ?? 0) > 0;
 
   const isReadyProduct = readyQuantity !== undefined;
 
