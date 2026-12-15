@@ -235,6 +235,10 @@ const rugs = [
           url: "/products/rugs/tapete-nina/cru-verde militar-vermelho-2.jpg",
           alt: "65 × 45 cm",
         },
+        {
+          url: "/products/rugs/tapete-nina/cru-verde militar-vermelho-3.jpg",
+          alt: "65 × 45 cm",
+        },
       ],
       "preto-vermelho": [
         {
