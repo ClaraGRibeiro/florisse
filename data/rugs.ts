@@ -263,6 +263,10 @@ const rugs = [
           url: "/products/rugs/tapete-nina/preto-cinza-2.jpg",
           alt: "65 × 45 cm",
         },
+        {
+          url: "/products/rugs/tapete-nina/preto-cinza-3.jpg",
+          alt: "65 × 45 cm",
+        },
       ],
     },
   },
