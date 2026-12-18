@@ -60,6 +60,15 @@ const readyToDeliver: ReadyToDeliver[] = [
     quantity: 2,
   },
   {
+    name: null,
+    productId: "tapete-tulipas",
+    color: "malva-cru-alecrim",
+    images: null,
+    size: "65 × 50 cm",
+    price: 60,
+    quantity: 2,
+  },
+  {
     name: "KIT Mesa Posta Tradicional",
     productId: "trilho-tradicional",
     color: "marrom",
