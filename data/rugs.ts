@@ -470,11 +470,11 @@ const rugs = [
       "malva-cru-alecrim": [
         {
           url: "/products/rugs/tapete-tulipas/malva-cru-alecrim.jpg",
-          alt: "80 × 53 cm",
+          alt: "70 × 50 cm",
         },
         {
           url: "/products/rugs/tapete-tulipas/malva-cru-alecrim-2.jpg",
-          alt: "80 × 53 cm",
+          alt: "70 × 50 cm",
         },
       ],
     },
