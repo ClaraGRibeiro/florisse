@@ -122,21 +122,21 @@ const rugs = [
       },
       {
         label: "100 × 45 cm",
-        price: 85,
+        price: 90,
       },
       {
         label: "120 × 45 cm",
-        price: 105,
+        price: 125,
       },
       {
         label: "KIT 2 peças: 2 (100 × 45 cm)",
-        price: (85 + 85) * DISCOUNT,
-        noDiscount: 85 + 85,
+        price: (90 + 90) * DISCOUNT,
+        noDiscount: 90 + 90,
       },
       {
         label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (40 + 40 + 105) * DISCOUNT,
-        noDiscount: 40 + 40 + 105,
+        price: (40 + 40 + 125) * DISCOUNT,
+        noDiscount: 40 + 40 + 125,
       },
     ],
 
@@ -179,21 +179,21 @@ const rugs = [
       },
       {
         label: "100 × 45 cm",
-        price: 85,
+        price: 90,
       },
       {
         label: "120 × 45 cm",
-        price: 105,
+        price: 125,
       },
       {
         label: "KIT 2 peças: 2 (100 × 45 cm)",
-        price: (85 + 85) * DISCOUNT,
-        noDiscount: 85 + 85,
+        price: (90 + 90) * DISCOUNT,
+        noDiscount: 90 + 90,
       },
       {
         label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (40 + 40 + 105) * DISCOUNT,
-        noDiscount: 40 + 40 + 105,
+        price: (40 + 40 + 125) * DISCOUNT,
+        noDiscount: 40 + 40 + 125,
       },
     ],
 
@@ -284,21 +284,21 @@ const rugs = [
       },
       {
         label: "100 × 50 cm",
-        price: 110,
+        price: 125,
       },
       {
         label: "120 × 50 cm",
-        price: 135,
+        price: 175,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (110 + 110) * DISCOUNT,
-        noDiscount: 110 + 110,
+        price: (125 + 125) * DISCOUNT,
+        noDiscount: 125 + 125,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (55 + 55 + 135) * DISCOUNT,
-        noDiscount: 55 + 55 + 135,
+        price: (55 + 55 + 175) * DISCOUNT,
+        noDiscount: 55 + 55 + 175,
       },
     ],
 
@@ -391,21 +391,21 @@ const rugs = [
       },
       {
         label: "100 × 50 cm",
-        price: 110,
+        price: 125,
       },
       {
         label: "120 × 50 cm",
-        price: 135,
+        price: 175,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (110 + 110) * DISCOUNT,
-        noDiscount: 110 + 110,
+        price: (125 + 125) * DISCOUNT,
+        noDiscount: 125 + 125,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (55 + 55 + 135) * DISCOUNT,
-        noDiscount: 55 + 55 + 135,
+        price: (55 + 55 + 175) * DISCOUNT,
+        noDiscount: 55 + 55 + 175,
       },
     ],
 
@@ -431,6 +431,55 @@ const rugs = [
     },
   },
 
+  // Tapete Tulipas
+  {
+    name: "Tapete Tulipas",
+    category: "Tapetes",
+
+    sizes: [
+      {
+        label: "70 × 50 cm",
+        price: 65,
+        sales: 0,
+      },
+      {
+        label: "100 × 50 cm",
+        price: 150,
+        sales: 0,
+      },
+      {
+        label: "120 × 50 cm",
+        price: 205,
+        sales: 0,
+      },
+      {
+        label: "KIT 2 peças: 2 (100 × 50 cm)",
+        price: (150 + 150) * DISCOUNT,
+        noDiscount: 150 + 150,
+      },
+      {
+        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
+        price: (65 + 65 + 205) * DISCOUNT,
+        noDiscount: 65 + 65 + 205,
+      },
+    ],
+
+    colors: ["malva-cru-alecrim"],
+
+    images: {
+      "malva-cru-alecrim": [
+        {
+          url: "/products/rugs/tapete-tulipas/malva-cru-alecrim.jpg",
+          alt: "80 × 53 cm",
+        },
+        {
+          url: "/products/rugs/tapete-tulipas/malva-cru-alecrim-2.jpg",
+          alt: "80 × 53 cm",
+        },
+      ],
+    },
+  },
+
   // Tapete Aline
   {
     name: "Tapete Aline",
@@ -444,21 +493,21 @@ const rugs = [
       },
       {
         label: "100 × 50 cm",
-        price: 150,
+        price: 160,
       },
       {
         label: "120 × 50 cm",
-        price: 185,
+        price: 225,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (150 + 150) * DISCOUNT,
-        noDiscount: 150 + 150,
+        price: (160 + 160) * DISCOUNT,
+        noDiscount: 160 + 160,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (75 + 75 + 185) * DISCOUNT,
-        noDiscount: 75 + 75 + 185,
+        price: (70 + 70 + 225) * DISCOUNT,
+        noDiscount: 70 + 70 + 225,
       },
     ],
 
@@ -506,24 +555,27 @@ const rugs = [
       {
         label: "70 × 50 cm",
         price: 65,
+        sales: 0,
       },
       {
         label: "100 × 50 cm",
-        price: 130,
+        price: 150,
+        sales: 0,
       },
       {
         label: "120 × 50 cm",
-        price: 160,
+        price: 205,
+        sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (130 + 130) * DISCOUNT,
-        noDiscount: 130 + 130,
+        price: (150 + 150) * DISCOUNT,
+        noDiscount: 150 + 150,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (65 + 65 + 160) * DISCOUNT,
-        noDiscount: 65 + 65 + 160,
+        price: (65 + 65 + 205) * DISCOUNT,
+        noDiscount: 65 + 65 + 205,
       },
     ],
 
@@ -553,24 +605,27 @@ const rugs = [
       {
         label: "70 × 50 cm",
         price: 65,
+        sales: 0,
       },
       {
         label: "100 × 50 cm",
-        price: 130,
+        price: 150,
+        sales: 0,
       },
       {
         label: "120 × 50 cm",
-        price: 160,
+        price: 205,
+        sales: 0,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (130 + 130) * DISCOUNT,
-        noDiscount: 130 + 130,
+        price: (150 + 150) * DISCOUNT,
+        noDiscount: 150 + 150,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (65 + 65 + 160) * DISCOUNT,
-        noDiscount: 65 + 65 + 160,
+        price: (65 + 65 + 205) * DISCOUNT,
+        noDiscount: 65 + 65 + 205,
       },
     ],
 
@@ -603,21 +658,21 @@ const rugs = [
       },
       {
         label: "100 × 50 cm",
-        price: 140,
+        price: 160,
       },
       {
         label: "120 × 50 cm",
-        price: 165,
+        price: 225,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (140 + 140) * DISCOUNT,
-        noDiscount: 140 + 140,
+        price: (160 + 160) * DISCOUNT,
+        noDiscount: 160 + 160,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (70 + 70 + 165) * DISCOUNT,
-        noDiscount: 70 + 70 + 165,
+        price: (70 + 70 + 225) * DISCOUNT,
+        noDiscount: 70 + 70 + 225,
       },
     ],
 
