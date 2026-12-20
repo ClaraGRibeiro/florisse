@@ -203,6 +203,7 @@ const rugs = [
       "cru-verde militar-vermelho",
       "preto-vermelho",
       "preto-cinza",
+      "verde limao-bege",
     ],
 
     images: {
@@ -265,6 +266,16 @@ const rugs = [
         },
         {
           url: "/products/rugs/tapete-nina/preto-cinza-3.jpg",
+          alt: "65 × 45 cm",
+        },
+      ],
+      "verde limao-bege": [
+        {
+          url: "/products/rugs/tapete-nina/verde limao-bege.jpg",
+          alt: "65 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-nina/verde limao-bege-2.jpg",
           alt: "65 × 45 cm",
         },
       ],
