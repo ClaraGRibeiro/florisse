@@ -35,7 +35,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   {
     name: null,
     productId: "tapete-nina",
-    color: "preto-cinza",
+    color: "verde limao-bege",
     images: null,
     size: "65 × 45 cm",
     price: 35,
@@ -44,7 +44,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   {
     name: null,
     productId: "tapete-nina",
-    color: "verde limao-bege",
+    color: "preto-cinza",
     images: null,
     size: "65 × 45 cm",
     price: 35,
