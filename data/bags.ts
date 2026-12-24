@@ -29,7 +29,9 @@ const bags = [
         price: 180,
       },
     ],
-    colors: ["cru-bege"],
+    colors: ["cru-bege"
+      //apaga , "cru"
+    ],
     images: {
       "cru-bege": [
         {
@@ -37,6 +39,16 @@ const bags = [
           alt: "40 × 40 × 10 cm",
         },
       ],
+      //apaga "cru": [
+      //apaga   {
+      //apaga     url: "/products/bags/bolsa-hobo/cru.jpg",
+      //apaga     alt: "40 × 40 × 10 cm",
+      //apaga   },
+      //apaga   {
+      //apaga     url: "/products/bags/bolsa-hobo/cru-2.jpg",
+      //apaga     alt: "40 × 40 × 10 cm",
+      //apaga   },
+      //apaga ],
     },
   },
 ];

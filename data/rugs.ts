@@ -491,6 +491,83 @@ const rugs = [
     },
   },
 
+  // Tapete Aline
+  {
+    name: "Tapete Aline",
+    category: "Tapetes",
+    sales: 4,
+
+    sizes: [
+      {
+        label: "70 × 50 cm",
+        price: 70,
+      },
+      {
+        label: "100 × 50 cm",
+        price: 160,
+      },
+      {
+        label: "120 × 50 cm",
+        price: 225,
+      },
+      {
+        label: "KIT 2 peças: 2 (100 × 50 cm)",
+        price: (160 + 160) * DISCOUNT,
+        noDiscount: 160 + 160,
+      },
+      {
+        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
+        price: (70 + 70 + 225) * DISCOUNT,
+        noDiscount: 70 + 70 + 225,
+      },
+    ],
+
+    colors: ["telha-bege", "verde militar-bege"
+      //apaga , "preto-bege"
+    ],
+
+    images: {
+      "telha-bege": [
+        {
+          url: "/products/rugs/tapete-aline/telha-bege.jpg",
+          alt: "76 × 53 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/telha-bege-2.jpg",
+          alt: "76 × 53 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/telha-bege-3.jpg",
+          alt: "70 × 50 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/telha-bege-4.jpg",
+          alt: "70 × 50 cm",
+        },
+      ],
+      "verde militar-bege": [
+        {
+          url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
+          alt: "70 × 50 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
+          alt: "70 × 50 cm",
+        },
+      ],
+      //apaga "preto-bege": [
+      //apaga   {
+      //apaga     url: "/products/rugs/tapete-aline/preto-bege.jpg",
+      //apaga     alt: "76 × 53 cm",
+      //apaga   },
+      //apaga   {
+      //apaga     url: "/products/rugs/tapete-aline/preto-bege-2.jpg",
+      //apaga     alt: "76 × 53 cm",
+      //apaga   },
+      //apaga ],
+    },
+  },
+
   // Tapete Jaqueline
   {
     name: "Tapete Jaqueline",
@@ -525,7 +602,7 @@ const rugs = [
     colors: ["alecrim"],
 
     images: {
-      "alecrim": [
+      alecrim: [
         {
           url: "/products/rugs/tapete-jaqueline/alecrim.jpg",
           alt: "76 × 53 cm",
@@ -534,7 +611,7 @@ const rugs = [
           url: "/products/rugs/tapete-jaqueline/alecrim-2.jpg",
           alt: "76 × 53 cm",
         },
-    ]
+      ],
     },
   },
 

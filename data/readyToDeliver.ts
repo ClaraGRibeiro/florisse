@@ -77,6 +77,15 @@ const readyToDeliver: ReadyToDeliver[] = [
     price: 60,
     quantity: 2,
   },
+  //apaga {
+  //apaga   name: null,
+  //apaga   productId: "tapete-aline",
+  //apaga   color: "preto-bege",
+  //apaga   images: null,
+  //apaga   size: "70 × 50 cm",
+  //apaga   price: 65,
+  //apaga   quantity: 2,
+  //apaga },
   {
     name: null,
     productId: "tapete-jaqueline",
