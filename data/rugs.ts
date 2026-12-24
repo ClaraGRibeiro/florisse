@@ -527,11 +527,11 @@ const rugs = [
     images: {
       "alecrim": [
         {
-          url: "/products/rugs/tapete-aline/alecrim.jpg",
+          url: "/products/rugs/tapete-jaqueline/alecrim.jpg",
           alt: "76 × 53 cm",
         },
         {
-          url: "/products/rugs/tapete-aline/alecrim-2.jpg",
+          url: "/products/rugs/tapete-jaqueline/alecrim-2.jpg",
           alt: "76 × 53 cm",
         },
     ]
