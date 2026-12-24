@@ -25,7 +25,7 @@ const bags = [
     sales: 1,
     sizes: [
       {
-        label: "40 × 40 × 10 cm",
+        label: "35 × 35 × 10 cm",
         price: 180,
       },
     ],
@@ -36,7 +36,7 @@ const bags = [
       "cru-bege": [
         {
           url: "/products/bags/bolsa-hobo/cru-bege.jpg",
-          alt: "40 × 40 × 10 cm",
+          alt: "35 × 35 × 10 cm",
         },
       ],
       //apaga "cru": [

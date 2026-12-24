@@ -326,18 +326,18 @@ const rugs = [
       "alecrim-verde militar": [
         {
           url: "/products/rugs/tapete-janine/alecrim-verde militar.jpg",
-          alt: "KIT 3 peças: 2 (70 × 50 cm) e 1 (170 × 50 cm)",
+          alt: "70 × 50 cm e 170 × 50 cm",
         },
         {
           url: "/products/rugs/tapete-janine/alecrim-verde militar-2.jpg",
-          alt: "KIT 2 peças: 2 (70 × 50 cm)",
+          alt: "70 × 50 cm",
         },
       ],
 
       "cru-marrom-bege": [
         {
           url: "/products/rugs/tapete-janine/cru-marrom-bege.jpg",
-          alt: "KIT 2 peças: 2 (70 × 50 cm)",
+          alt: "70 × 50 cm",
         },
         {
           url: "/products/rugs/tapete-janine/cru-marrom-bege-2.jpg",
@@ -347,7 +347,7 @@ const rugs = [
       "bege-alecrim-cru": [
         {
           url: "/products/rugs/tapete-janine/bege-alecrim-cru.jpg",
-          alt: "KIT 2 peças: 2 (100 × 50 cm)",
+          alt: "100 × 50 cm",
         },
         {
           url: "/products/rugs/tapete-janine/bege-alecrim-cru-2.jpg",
@@ -368,7 +368,7 @@ const rugs = [
       "cru-verde militar-alecrim": [
         {
           url: "/products/rugs/tapete-janine/cru-verde militar-alecrim.jpg",
-          alt: "KIT 2 peças: 2 (70 × 50 cm)",
+          alt: "70 × 50 cm",
         },
         {
           url: "/products/rugs/tapete-janine/cru-verde militar-alecrim-2.jpg",

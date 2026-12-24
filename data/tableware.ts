@@ -61,7 +61,7 @@ const tableware = [
         },
         {
           url: "/products/tableware/trilho-tradicional/marrom-2.jpg",
-          alt: "KIT 7 peças: 6 (37 cm) + 1 (100 × 25 cm)",
+          alt: "100 × 25 cm e 37 cm",
         },
       ],
     },
