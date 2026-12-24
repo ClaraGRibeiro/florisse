@@ -88,7 +88,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //apaga },
   {
     name: null,
-    productId: "tapete-jaqueline",
+    productId: "tapete-jaqueline-12-fios",
     color: "alecrim",
     images: null,
     size: "86 × 42 cm",

@@ -570,7 +570,7 @@ const rugs = [
 
   // Tapete Jaqueline
   {
-    name: "Tapete Jaqueline",
+    name: "Tapete Jaqueline 12 Fios",
     category: "Tapetes",
     sales: 0,
 
