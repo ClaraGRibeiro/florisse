@@ -491,68 +491,50 @@ const rugs = [
     },
   },
 
-  // Tapete Aline
+  // Tapete Jaqueline
   {
-    name: "Tapete Aline",
+    name: "Tapete Jaqueline",
     category: "Tapetes",
-    sales: 4,
+    sales: 0,
 
     sizes: [
       {
         label: "70 × 50 cm",
-        price: 70,
+        price: 75,
       },
       {
         label: "100 × 50 cm",
-        price: 160,
+        price: 175,
       },
       {
         label: "120 × 50 cm",
-        price: 225,
+        price: 240,
       },
       {
         label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (160 + 160) * DISCOUNT,
-        noDiscount: 160 + 160,
+        price: (175 + 175) * DISCOUNT,
+        noDiscount: 175 + 175,
       },
       {
         label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (70 + 70 + 225) * DISCOUNT,
-        noDiscount: 70 + 70 + 225,
+        price: (75 + 75 + 240) * DISCOUNT,
+        noDiscount: 75 + 75 + 240,
       },
     ],
 
-    colors: ["telha-bege", "verde militar-bege"],
+    colors: ["alecrim"],
 
     images: {
-      "telha-bege": [
+      "alecrim": [
         {
-          url: "/products/rugs/tapete-aline/telha-bege.jpg",
+          url: "/products/rugs/tapete-aline/alecrim.jpg",
           alt: "76 × 53 cm",
         },
         {
-          url: "/products/rugs/tapete-aline/telha-bege-2.jpg",
+          url: "/products/rugs/tapete-aline/alecrim-2.jpg",
           alt: "76 × 53 cm",
         },
-        {
-          url: "/products/rugs/tapete-aline/telha-bege-3.jpg",
-          alt: "70 × 50 cm",
-        },
-        {
-          url: "/products/rugs/tapete-aline/telha-bege-4.jpg",
-          alt: "70 × 50 cm",
-        },
-      ],
-      "verde militar-bege": [
-        {
-          url: "/products/rugs/tapete-aline/verde militar-bege.jpg",
-          alt: "70 × 50 cm",
-        },
-        {
-          url: "/products/rugs/tapete-aline/verde militar-bege-2.jpg",
-          alt: "70 × 50 cm",
-        },
-      ],
+    ]
     },
   },
 
