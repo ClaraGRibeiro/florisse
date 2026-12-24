@@ -605,11 +605,11 @@ const rugs = [
       alecrim: [
         {
           url: "/products/rugs/tapete-jaqueline-12-fios/alecrim.jpg",
-          alt: "76 × 53 cm",
+          alt: "86 × 42 cm",
         },
         {
           url: "/products/rugs/tapete-jaqueline-12-fios/alecrim-2.jpg",
-          alt: "76 × 53 cm",
+          alt: "86 × 42 cm",
         },
       ],
     },
