@@ -74,7 +74,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "malva-cru-alecrim",
     images: null,
     size: "65 × 50 cm",
-    price: 60,
+    price: 55,
     quantity: 2,
   },
   {
@@ -126,7 +126,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "cinza",
     images: null,
     size: "100 × 50 cm",
-    price: 150,
+    price: 130,
     quantity: 1,
   },
   {
@@ -135,7 +135,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "telha",
     images: null,
     size: "100 × 48 cm",
-    price: 150,
+    price: 130,
     quantity: 1,
   },
   {
@@ -144,7 +144,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "verde militar-cru-telha",
     images: null,
     size: "120 × 35 cm",
-    price: 80,
+    price: 75,
     quantity: 1,
   },
 ];
