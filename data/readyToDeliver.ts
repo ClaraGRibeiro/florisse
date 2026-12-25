@@ -82,7 +82,7 @@ const readyToDeliver: ReadyToDeliver[] = [
   //apaga   productId: "tapete-aline",
   //apaga   color: "preto-bege",
   //apaga   images: null,
-  //apaga   size: "66 × 46 cm",
+  //apaga   size: "65 × 45 cm",
   //apaga   price: 60,
   //apaga   quantity: 2,
   //apaga },

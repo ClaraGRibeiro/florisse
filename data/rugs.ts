@@ -558,11 +558,11 @@ const rugs = [
       //apaga "preto-bege": [
       //apaga   {
       //apaga     url: "/products/rugs/tapete-aline/preto-bege.jpg",
-      //apaga     alt: "66 × 46 cm",
+      //apaga     alt: "65 × 45 cm",
       //apaga   },
       //apaga   {
       //apaga     url: "/products/rugs/tapete-aline/preto-bege-2.jpg",
-      //apaga     alt: "66 × 46 cm",
+      //apaga     alt: "65 × 45 cm",
       //apaga   },
       //apaga ],
     },
