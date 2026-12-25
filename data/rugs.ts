@@ -522,9 +522,7 @@ const rugs = [
       },
     ],
 
-    colors: ["telha-bege", "verde militar-bege"
-      //apaga , "preto-bege"
-    ],
+    colors: ["telha-bege", "verde militar-bege", "preto-bege"],
 
     images: {
       "telha-bege": [
@@ -555,16 +553,16 @@ const rugs = [
           alt: "70 × 50 cm",
         },
       ],
-      //apaga "preto-bege": [
-      //apaga   {
-      //apaga     url: "/products/rugs/tapete-aline/preto-bege.jpg",
-      //apaga     alt: "65 × 45 cm",
-      //apaga   },
-      //apaga   {
-      //apaga     url: "/products/rugs/tapete-aline/preto-bege-2.jpg",
-      //apaga     alt: "65 × 45 cm",
-      //apaga   },
-      //apaga ],
+      "preto-bege": [
+        {
+          url: "/products/rugs/tapete-aline/preto-bege.jpg",
+          alt: "65 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-aline/preto-bege-2.jpg",
+          alt: "65 × 45 cm",
+        },
+      ],
     },
   },
 
