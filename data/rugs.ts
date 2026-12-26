@@ -567,51 +567,51 @@ const rugs = [
   },
 
   // Tapete Jaqueline
-  // {
-  //   name: "Tapete Jaqueline",
-  //   category: "Tapetes",
-  //   sales: 0,
+  {
+    name: "Tapete Jaqueline",
+    category: "Tapetes",
+    sales: 0,
 
-  //   sizes: [
-  // {
-  //   label: "70 × 50 cm",
-  //   price: 70,
-  // },
-  // {
-  //   label: "100 × 50 cm",
-  //   price: 160,
-  // },
-  // {
-  //   label: "120 × 50 cm",
-  //   price: 225,
-  // },
-  // {
-  //   label: "KIT 2 peças: 2 (100 × 50 cm)",
-  //   price: (160 + 160) * DISCOUNT,
-  //   noDiscount: 160 + 160,
-  // },
-  // {
-  //   label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-  //   price: (70 + 70 + 225) * DISCOUNT,
-  //   noDiscount: 70 + 70 + 225,
-  // },
-  //   ],
+    sizes: [
+  {
+    label: "70 × 50 cm",
+    price: 70,
+  },
+  {
+    label: "100 × 50 cm",
+    price: 160,
+  },
+  {
+    label: "120 × 50 cm",
+    price: 225,
+  },
+  {
+    label: "KIT 2 peças: 2 (100 × 50 cm)",
+    price: (160 + 160) * DISCOUNT,
+    noDiscount: 160 + 160,
+  },
+  {
+    label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
+    price: (70 + 70 + 225) * DISCOUNT,
+    noDiscount: 70 + 70 + 225,
+  },
+    ],
 
-  //   colors: ["malva-bege"],
+    colors: ["malva-bege"],
 
-  //   images: {
-  //     "malva-bege": [
-  //       {
-  //         url: "/products/rugs/tapete-jaqueline/malva-bege.jpg",
-  //         alt: "75 × 45 cm",
-  //       },
-  //       {
-  //         url: "/products/rugs/tapete-jaqueline/malva-bege-2.jpg",
-  //         alt: "75 × 45 cm",
-  //       },
-  //     ],
-  //   },
-  // },
+    images: {
+      "malva-bege": [
+        {
+          url: "/products/rugs/tapete-jaqueline/malva-bege.jpg",
+          alt: "75 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-jaqueline/malva-bege-2.jpg",
+          alt: "75 × 45 cm",
+        },
+      ],
+    },
+  },
 
   // Tapete Jaqueline 12 Fios
   {
