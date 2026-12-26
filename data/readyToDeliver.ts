@@ -112,7 +112,7 @@ const readyToDeliver: ReadyToDeliver[] = [
       marrom: [
         {
           url: "/products/tableware/trilho-tradicional/marrom-2.jpg",
-          alt: "KIT 7 peças: 6 (37 cm) + 1 (100 × 25 cm)",
+          alt: "6 (37 cm) e 100 × 25 cm",
         },
         {
           url: "/products/tableware/trilho-tradicional/marrom.jpg",
