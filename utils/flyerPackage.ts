@@ -88,7 +88,7 @@ async function fetchJson<T>(url: string): Promise<T> {
 
 /**
  * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: páginas do
- * folheto (de 9 em 9 peças), um card por peça, o mostruário "Sob encomenda" e,
+ * folheto (de 6 em 6 peças), um card por peça, o mostruário "Sob encomenda" e,
  * no final, a página "Entre em contato" com os QR de WhatsApp, Instagram, site
  * e Pix. `indices` são os índices da lista de peças prontas (vazio = todas).
  */

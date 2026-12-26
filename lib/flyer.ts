@@ -26,39 +26,62 @@ const WIDTH = 1080;
 // precisam ser embutidas em 2× o tamanho de exibição, senão o zoom não teria
 // detalhe real — só pixels interpolados.
 const DETAIL_SCALE = 2;
-const PAD = 36;
-const GAP = 16;
-const HEADER_HEIGHT = 150;
-const FOOTER_HEIGHT = 92;
+const PAD = 32;
+const GAP = 18;
+const HEADER_HEIGHT = 210;
+const FOOTER_HEIGHT = 104;
 
-// Proporção das fotos do folheto: 4:5 (retrato suave, entre quadrado e 5:7).
-const IMAGE_RATIO = 5 / 4;
+// Fotos 2:3, a mesma proporção das imagens do site: todo o folheto sai
+// padronizado e o produto ocupa a maior parte do card.
+const IMAGE_RATIO = 3 / 2;
 
+// 6 peças por página (3 colunas × 2 linhas). Menos peças por página = card
+// maior, letra maior. O folheto é lido no celular, muitas vezes por pessoas
+// com visão reduzida.
+const GRID_COLUMNS = 3;
+const GRID_ROWS = 2;
+
+// Tinta e bolhas mais fortes: contraste para leitura em tela pequena.
 const PALETTE = {
   background: "#f7efe4",
   card: "#fbf6ee",
-  foreground: "#3d2b1f",
-  muted: "#8a7560",
+  foreground: "#33231a",
+  muted: "#6f5c4b",
   primary: "#c2643b",
-  secondary: "#7a8c5c",
-  border: "rgba(61, 43, 31, 0.14)",
+  primaryDeep: "#a4472a",
+  secondary: "#5f7043",
+  border: "rgba(61, 43, 31, 0.22)",
 };
 
 // Respiro entre cards do mostruário "Sob encomenda" (colunas e linhas).
 const ROW_GAP = 20;
 const BAND_GAP = 24;
 
-// Respiração dentro do bloco de texto de cada card do folheto
-// (foto → nome → tamanho → cor → bolhas de preço).
+// Respiração dentro do card (foto → nome → tamanho → cor → preço e
+// disponibilidade), tudo em corpo grande. Cada passo é maior que a fonte da
+// linha anterior: sem isso, nome, tamanho e cor ficam colados e o card parece
+// apertado.
 const SPACING = {
-  imageGap: 24,
-  nameOffset: 24,
-  nameLineStep: 22,
-  nameSizeGap: 26,
-  sizeLineStep: 22,
+  imageGap: 22,
+  nameOffset: 26,
+  nameLineStep: 26,
+  nameSizeGap: 24,
+  sizeLineStep: 27,
   sizeColorGap: 24,
-  colorPillGap: 16,
-  pillHeight: 32,
+  colorLine: 20,
+  colorPillGap: 26,
+  pillHeight: 46,
+  bottomPad: 16,
+};
+
+// Mostruário "Sob encomenda": texto grande também, preço em destaque. Aqui não
+// aparece lista de cores — cada modelo é mostrado uma vez, e a cor se combina no
+// WhatsApp.
+const SHOWCASE_SPACING = {
+  textGap: 24,
+  nameLineStep: 26,
+  namePriceGap: 22,
+  priceLine: 22,
   bottomPad: 12,
 };
 
@@ -231,21 +254,25 @@ export async function buildFlyerSvg(
     pages: 1,
   },
 ): Promise<string> {
-  const columns = items.length <= 2 ? 2 : 3;
   const cardWidth = Math.floor(
-    (WIDTH - PAD * 2 - GAP * (columns - 1)) / columns,
+    (WIDTH - PAD * 2 - GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
   );
-  const innerImageWidth = cardWidth - 20;
-  const innerImageHeight = Math.round(innerImageWidth * IMAGE_RATIO);
+  const inset = 12;
+  const imageWidth = cardWidth - inset * 2;
+  const imageHeight = Math.round(imageWidth * IMAGE_RATIO);
 
-  const nameSize = columns === 3 ? 19 : 22;
-  const nameChars = Math.floor((cardWidth - 28) / (nameSize * 0.55));
-  const sizeMetaSize = columns === 3 ? 15 : 17;
-  const colorMetaSize = columns === 3 ? 13 : 15;
-  const priceSize = columns === 3 ? 20 : 24;
+  // Corpo grande: nome, tamanho, preço e quantidade são o que precisa ser lido
+  // de longe, sem esforço. O nome vem um pouco menor: o tamanho em cm é a
+  // informação que mais pesa na decisão.
+  const nameSize = 22;
+  const sizeMetaSize = 21;
+  const colorMetaSize = 16;
+  const priceSize = 27;
+  const qtySize = 17;
 
   const defs: string[] = [
     `<clipPath id="folheto-logo"><circle cx="${PAD + 40}" cy="74" r="40"/></clipPath>`,
+    `<filter id="folheto-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3d2b1f" flood-opacity="0.12"/></filter>`,
   ];
 
   const prepared = await Promise.all(
@@ -259,8 +286,8 @@ export async function buildFlyerSvg(
       const thumbnail = image
         ? await loadThumbnail(
             image,
-            innerImageWidth * DETAIL_SCALE,
-            innerImageHeight * DETAIL_SCALE,
+            imageWidth * DETAIL_SCALE,
+            imageHeight * DETAIL_SCALE,
           )
         : null;
 
@@ -274,10 +301,15 @@ export async function buildFlyerSvg(
         item,
         thumbnail,
         gradientId,
-        nameLines: wrapText(item.name, nameChars, 2),
+        nameLines: wrapText(
+          item.name,
+          Math.floor((cardWidth - 28) / (nameSize * 0.55)),
+          2,
+        ),
         sizeLines,
         colorText,
         price: formatPrice(item.readyPrice),
+        quantity: item.readyQuantity,
       };
     }),
   );
@@ -288,12 +320,15 @@ export async function buildFlyerSvg(
     80 * DETAIL_SCALE,
   );
 
-  const rows = Math.max(1, Math.ceil(prepared.length / columns));
+  const rows = Math.max(1, Math.ceil(prepared.length / GRID_COLUMNS));
 
   const rowHeights: number[] = [];
 
   for (let row = 0; row < rows; row++) {
-    const slice = prepared.slice(row * columns, (row + 1) * columns);
+    const slice = prepared.slice(
+      row * GRID_COLUMNS,
+      (row + 1) * GRID_COLUMNS,
+    );
     const longestName = Math.max(...slice.map((card) => card.nameLines.length));
     const longestSize = Math.max(...slice.map((card) => card.sizeLines.length));
 
@@ -303,22 +338,34 @@ export async function buildFlyerSvg(
       SPACING.nameSizeGap +
       (longestSize - 1) * SPACING.sizeLineStep +
       SPACING.sizeColorGap +
+      SPACING.colorLine +
       SPACING.colorPillGap +
       SPACING.pillHeight +
       SPACING.bottomPad;
 
-    rowHeights.push(innerImageHeight + SPACING.imageGap + textStrip);
+    rowHeights.push(imageHeight + SPACING.imageGap + textStrip);
   }
 
-  const gridHeight =
+  // Todas as páginas reservam as 2 linhas, mesmo quando a última tem menos
+  // peças: o folheto inteiro mantém a mesma proporção (nunca vira uma página
+  // mais baixa que larga) e o grid fica centralizado no espaço que sobra.
+  const fullRows = Math.max(rows, GRID_ROWS);
+  const tallestRow = Math.max(...rowHeights);
+
+  const usedGridHeight =
     rowHeights.reduce((total, height) => total + height, 0) + GAP * (rows - 1);
+  const gridHeight =
+    usedGridHeight + (fullRows - rows) * (tallestRow + GAP);
   const height = HEADER_HEIGHT + gridHeight + FOOTER_HEIGHT;
+
+  const gridTop =
+    HEADER_HEIGHT + Math.floor((gridHeight - usedGridHeight) / 2);
 
   const rowTops: number[] = [];
 
   for (let row = 0; row < rows; row++) {
     rowTops.push(
-      HEADER_HEIGHT +
+      gridTop +
         rowHeights.slice(0, row).reduce((total, height) => total + height, 0) +
         GAP * row,
     );
@@ -327,24 +374,25 @@ export async function buildFlyerSvg(
   const cards: string[] = [];
 
   for (const [index, card] of prepared.entries()) {
-    const row = Math.floor(index / columns);
-    const column = index % columns;
-    const x = PAD + column * (cardWidth + GAP);
+    const row = Math.floor(index / GRID_COLUMNS);
+    const column = index % GRID_COLUMNS;
+    // Linha incompleta (a última, quase sempre): os cards ficam centralizados.
+    const inRow = Math.min(GRID_COLUMNS, prepared.length - row * GRID_COLUMNS);
+    const rowWidth = inRow * cardWidth + GAP * (inRow - 1);
+    const x = (WIDTH - rowWidth) / 2 + column * (cardWidth + GAP);
     const y = rowTops[row];
     const cardHeight = rowHeights[row];
     const clipId = `folheto-clip-${index}`;
 
     defs.push(
-      `<clipPath id="${clipId}"><rect x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" rx="16"/></clipPath>`,
+      `<clipPath id="${clipId}"><rect x="${x + inset}" y="${y + inset}" width="${imageWidth}" height="${imageHeight}" rx="16"/></clipPath>`,
     );
 
-    const textTop = y + innerImageHeight + SPACING.imageGap;
+    const textTop = y + imageHeight + SPACING.imageGap;
     const priceWidth = Math.round(card.price.length * (priceSize * 0.55) + 26);
-    const qtyLabel = card.item.readyQuantity > 1 ? "disponíveis" : "disponível";
-    const qtyText = `${card.item.readyQuantity} ${qtyLabel}`;
-    const qtySize = columns === 3 ? 15 : 17;
-    const qtyWidth = Math.round(qtyText.length * 8 + 24);
-
+    const qtyText =
+      card.quantity === 1 ? "1 disponível" : `${card.quantity} disponíveis`;
+    const qtyWidth = Math.round(qtyText.length * (qtySize * 0.52) + 22);
     const qtyFits = priceWidth + qtyWidth + 12 <= cardWidth - 24;
 
     const sizeBaseline =
@@ -356,32 +404,34 @@ export async function buildFlyerSvg(
       sizeBaseline +
       (card.sizeLines.length - 1) * SPACING.sizeLineStep +
       SPACING.sizeColorGap;
-    const dotRadius = columns === 3 ? 9 : 11;
+    const dotRadius = 10;
     const dotCenterX = x + 14 + dotRadius;
     const dotCenterY = colorBaseline - 6;
     const pillTop = y + cardHeight - SPACING.pillHeight - SPACING.bottomPad;
-    const pillBaseline = pillTop + SPACING.pillHeight / 2 + 5;
+    const pillBaseline = pillTop + SPACING.pillHeight / 2 + 6;
 
     cards.push(`
-      <rect x="${x}" y="${y}" width="${cardWidth}" height="${cardHeight}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+      <g filter="url(#folheto-shadow)">
+        <rect x="${x}" y="${y}" width="${cardWidth}" height="${cardHeight}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
 
-      ${
-        card.thumbnail
-          ? `<image href="${card.thumbnail}" x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" clip-path="url(#${clipId})"/>`
-          : `<rect x="${x + 10}" y="${y + 10}" width="${innerImageWidth}" height="${innerImageHeight}" rx="16" fill="url(#${card.gradientId})"/>`
-      }
+        ${
+          card.thumbnail
+            ? `<image href="${card.thumbnail}" x="${x + inset}" y="${y + inset}" width="${imageWidth}" height="${imageHeight}" clip-path="url(#${clipId})"/>`
+            : `<rect x="${x + inset}" y="${y + inset}" width="${imageWidth}" height="${imageHeight}" rx="16" fill="url(#${card.gradientId})"/>`
+        }
+      </g>
 
       ${card.nameLines
         .map(
           (line, lineIndex) =>
-            `<text x="${x + 14}" y="${textTop + SPACING.nameOffset + lineIndex * SPACING.nameLineStep}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+            `<text x="${x + 14}" y="${textTop + SPACING.nameOffset + lineIndex * SPACING.nameLineStep}" font-family="${SERIF}" font-size="${nameSize}" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
         )
         .join("")}
 
       ${card.sizeLines
         .map(
           (line, lineIndex) =>
-            `<text x="${x + 14}" y="${sizeBaseline + lineIndex * SPACING.sizeLineStep}" font-family="${SANS}" font-size="${sizeMetaSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
+            `<text x="${x + 14}" y="${sizeBaseline + lineIndex * SPACING.sizeLineStep}" font-family="${SANS}" font-size="${sizeMetaSize}" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
         )
         .join("")}
 
@@ -389,26 +439,38 @@ export async function buildFlyerSvg(
       <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius}" fill="url(#${card.gradientId})" stroke="${PALETTE.background}" stroke-width="2"/>
       <text x="${x + 14 + dotRadius * 2 + 10}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorMetaSize}" fill="${PALETTE.muted}">${escapeXml(card.colorText)}</text>
 
-      <rect x="${x + 12}" y="${pillTop}" width="${priceWidth}" height="${SPACING.pillHeight}" rx="12" fill="${PALETTE.primary}"/>
-      <text x="${x + 12 + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="600" fill="#ffffff">${escapeXml(card.price)}</text>
+      <rect x="${x + 12}" y="${pillTop}" width="${priceWidth}" height="${SPACING.pillHeight}" rx="14" fill="${PALETTE.primaryDeep}"/>
+      <text x="${x + 12 + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="700" fill="#ffffff">${escapeXml(card.price)}</text>
 
       ${
         qtyFits
-          ? `<rect x="${x + cardWidth - 12 - qtyWidth}" y="${pillTop}" width="${qtyWidth}" height="${SPACING.pillHeight}" rx="12" fill="${PALETTE.secondary}"/>
-      <text x="${x + cardWidth - 12 - qtyWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SANS}" font-size="${qtySize}" font-weight="600" fill="#ffffff">${escapeXml(qtyText)}</text>`
-          : `<text x="${x + cardWidth - 14}" y="${pillBaseline}" text-anchor="end" font-family="${SANS}" font-size="14" font-weight="600" fill="${PALETTE.secondary}">${escapeXml(qtyText)}</text>`
+          ? `<rect x="${x + cardWidth - 12 - qtyWidth}" y="${pillTop}" width="${qtyWidth}" height="${SPACING.pillHeight}" rx="14" fill="${PALETTE.secondary}"/>
+      <text x="${x + cardWidth - 12 - qtyWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SANS}" font-size="${qtySize}" font-weight="700" fill="#ffffff">${escapeXml(qtyText)}</text>`
+          : `<text x="${x + cardWidth - 14}" y="${pillBaseline}" text-anchor="end" font-family="${SANS}" font-size="16" font-weight="700" fill="${PALETTE.secondary}">${escapeXml(qtyText)}</text>`
       }
     `);
   }
 
-  const badge = `${meta.badgeCount} ${meta.badgeCount > 1 ? "peças prontas para levar" : "peça pronta para levar"}`;
-  const badgeWidth = Math.round(badge.length * 8.1 + 40);
+  const badge = `${meta.badgeCount} ${meta.badgeCount > 1 ? "peças" : "peça"}`;
+  const badgeWidth = Math.round(badge.length * 9 + 44);
   const pageLabel =
     meta.pages > 1 ? `Página ${meta.page + 1} de ${meta.pages}` : "";
+  const title = meta.page === 0 ? "Peças prontas" : "Mais peças prontas";
 
   const footerText = `Chame no WhatsApp ${WHATSAPP_NUMBER}`;
   const footerWidth = Math.round(footerText.length * 9.4 + 44);
   const footerTop = HEADER_HEIGHT + gridHeight + 22;
+
+  // Última página com menos de 6 peças: o espaço que sobra abaixo do grid
+  // lembra que também faz sob encomenda, em vez de ficar vazio.
+  const spareCenter =
+    gridTop +
+    usedGridHeight +
+    Math.floor((footerTop - 22 - gridTop - usedGridHeight) / 2);
+  const spareNote =
+    rows < fullRows
+      ? `<text x="${WIDTH / 2}" y="${spareCenter}" text-anchor="middle" font-family="${SERIF}" font-size="28" font-weight="700" fill="${PALETTE.primaryDeep}">Faço sob encomenda</text>`
+      : "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * DETAIL_SCALE}" height="${height * DETAIL_SCALE}" viewBox="0 0 ${WIDTH} ${height}">
   <defs>${defs.join("")}</defs>
@@ -425,25 +487,29 @@ export async function buildFlyerSvg(
       : `<circle cx="${PAD + 40}" cy="74" r="40" fill="${PALETTE.primary}"/>`
   }
 
-  <text x="${PAD + 96}" y="74" font-family="${SERIF}" font-size="34" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(BRAND)}</text>
+  <text x="${PAD + 96}" y="74" font-family="${SERIF}" font-size="34" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(BRAND)}</text>
   <text x="${PAD + 96}" y="100" font-family="${SANS}" font-size="14" fill="${PALETTE.muted}">${escapeXml(SLOGAN)}</text>
 
-  <rect x="${WIDTH - PAD - badgeWidth}" y="52" width="${badgeWidth}" height="44" rx="22" fill="${PALETTE.primary}"/>
-  <text x="${WIDTH - PAD - badgeWidth / 2}" y="80" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="600" fill="#ffffff">${escapeXml(badge)}</text>
+  <rect x="${WIDTH - PAD - badgeWidth}" y="52" width="${badgeWidth}" height="44" rx="22" fill="${PALETTE.primaryDeep}"/>
+  <text x="${WIDTH - PAD - badgeWidth / 2}" y="80" text-anchor="middle" font-family="${SANS}" font-size="17" font-weight="700" fill="#ffffff">${escapeXml(badge)}</text>
   ${
     pageLabel
-      ? `<text x="${WIDTH - PAD}" y="116" text-anchor="end" font-family="${SANS}" font-size="13" fill="${PALETTE.muted}">${escapeXml(pageLabel)}</text>`
+      ? `<text x="${WIDTH - PAD}" y="116" text-anchor="end" font-family="${SANS}" font-size="14" fill="${PALETTE.muted}">${escapeXml(pageLabel)}</text>`
       : ""
   }
 
-  <line x1="${PAD}" y1="132" x2="${WIDTH - PAD}" y2="132" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  <path d="${wavyLine(PAD, WIDTH - PAD, 132)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
+
+  <text x="${WIDTH / 2}" y="192" text-anchor="middle" font-family="${SERIF}" font-size="44" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(title)}</text>
 
   ${cards.join("")}
 
-  <line x1="${PAD}" y1="${footerTop}" x2="${WIDTH - PAD}" y2="${footerTop}" stroke="${PALETTE.border}" stroke-width="1.2"/>
+  ${spareNote}
 
-  <rect x="${WIDTH / 2 - footerWidth / 2}" y="${footerTop + 18}" width="${footerWidth}" height="46" rx="23" fill="${PALETTE.primary}"/>
-  <text x="${WIDTH / 2}" y="${footerTop + 48}" text-anchor="middle" font-family="${SANS}" font-size="17" font-weight="600" fill="#ffffff">${escapeXml(footerText)}</text>
+  <path d="${wavyLine(PAD, WIDTH - PAD, footerTop)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
+
+  <rect x="${WIDTH / 2 - footerWidth / 2}" y="${footerTop + 16}" width="${footerWidth}" height="52" rx="26" fill="${PALETTE.primaryDeep}"/>
+  <text x="${WIDTH / 2}" y="${footerTop + 49}" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="700" fill="#ffffff">${escapeXml(footerText)}</text>
 </svg>`;
 }
 
@@ -451,7 +517,7 @@ export async function buildFlyerSvg(
 // inteira (1080 px de largura) sem painel branco — só margem folgada ao redor,
 // para a peça não parecer imensa.
 const CARD_MARGIN = 60;
-const CARD_SCALE = (WIDTH - CARD_MARGIN * 2) / 496; // 496 = card do folheto em 2 colunas
+const CARD_SCALE = (WIDTH - CARD_MARGIN * 2) / 496; // 496 = largura do card de referência; define o corpo do texto da página
 
 function scale(value: number): number {
   return Math.round(value * CARD_SCALE);
@@ -575,8 +641,8 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
   <circle cx="${dotCenterX}" cy="${dotCenterY}" r="${dotRadius}" fill="url(#${gradientId})" stroke="${PALETTE.background}" stroke-width="2"/>
   <text x="${x + scale(14) + dotRadius * 2 + scale(10)}" y="${colorBaseline}" font-family="${SANS}" font-size="${colorMetaSize}" fill="${PALETTE.muted}">${escapeXml(formatColor(item.readyColor))}</text>
 
-  <rect x="${x + scale(12)}" y="${pillTop}" width="${priceWidth}" height="${spacing.pillHeight}" rx="${scale(12)}" fill="${PALETTE.primary}"/>
-  <text x="${x + scale(12) + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="600" fill="#ffffff">${escapeXml(price)}</text>
+  <rect x="${x + scale(12)}" y="${pillTop}" width="${priceWidth}" height="${spacing.pillHeight}" rx="${scale(12)}" fill="${PALETTE.primaryDeep}"/>
+  <text x="${x + scale(12) + priceWidth / 2}" y="${pillBaseline}" text-anchor="middle" font-family="${SERIF}" font-size="${priceSize}" font-weight="700" fill="#ffffff">${escapeXml(price)}</text>
 
   ${
     qtyFits
@@ -589,7 +655,7 @@ export async function buildCardSvg(item: ReadyProduct): Promise<string> {
 
 // Página "Sob encomenda": o mostruário da galeria — todas as peças do site, com
 // no máximo 3 cores de cada modelo, no mesmo formato da página /gallery: grade
-// de fotos 4:5, o nome da peça debaixo, a cor e "a partir de R$". Paginada para
+// de fotos 2:3, o nome da peça debaixo, a cor e "a partir de R$". Paginada para
 // a resposta da API continuar pequena (a Vercel corta acima de ~4,5 MB).
 export async function buildShowcaseSvg(page: number): Promise<string> {
   const gallery = getShowcaseItems();
@@ -617,41 +683,12 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
   );
   const photoHeight = Math.round(colWidth * IMAGE_RATIO);
 
-  const nameSize = 17;
-  const metaSize = 12;
-  const priceSize = 14;
+  // Corpo grande também aqui: nome e preço precisam ser lidos no celular.
+  const nameSize = 22;
+  const priceSize = 19;
   const nameMaxChars = Math.floor((colWidth - 12) / (nameSize * 0.55));
-  const colorMaxChars = Math.floor((colWidth - 12) / (metaSize * 0.52));
 
-  // Cores com muitos nomes ("Telha/Verde limao/Vermelho/Preto") são quebradas
-  // pelo "/" para caber dentro do card.
-  const wrapColor = (text: string): string[] => {
-    const parts = text.split("/");
-    const lines: string[] = [];
-    let current = "";
-
-    parts.forEach((part) => {
-      const candidate = current ? `${current}/${part}` : part;
-
-      if (candidate.length <= colorMaxChars) {
-        current = candidate;
-      } else {
-        if (current) {
-          lines.push(current);
-        }
-
-        current = part;
-      }
-    });
-
-    if (current) {
-      lines.push(current);
-    }
-
-    return lines;
-  };
-
-  // 15 peças viram 5 + 5 + 5; quando sobra, a linha incompleta fica centralizada,
+  // 12 peças viram 4 + 4 + 4; quando sobra, a linha incompleta fica centralizada,
   // como na grade da galeria.
   const rows: number[] = [];
   let left = items.length;
@@ -671,7 +708,6 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
 
     return {
       nameLines: wrapText(item.productName, nameMaxChars, 2),
-      colorLines: wrapColor(formatColor(item.color)),
       price: cheapest > 0 ? `a partir de ${formatPrice(cheapest)}` : "",
     };
   });
@@ -679,9 +715,16 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
   const rowStart = (row: number): number =>
     rows.slice(0, row).reduce((total, size) => total + size, 0);
 
-  // Todas as linhas têm a mesma altura (nome e cor em duas linhas), então cada
-  // página do mostruário sai do mesmo tamanho, seja qual for o número de peças.
-  const rowHeight = photoHeight + 26 + 21 + 16 + 18 + 8;
+  // Todas as linhas têm a mesma altura (nome em até duas linhas + preço), então
+  // cada página do mostruário sai do mesmo tamanho, seja qual for o número de
+  // peças.
+  const rowHeight =
+    photoHeight +
+    SHOWCASE_SPACING.textGap +
+    2 * SHOWCASE_SPACING.nameLineStep +
+    SHOWCASE_SPACING.namePriceGap +
+    SHOWCASE_SPACING.priceLine +
+    SHOWCASE_SPACING.bottomPad;
 
   const photos = await Promise.all(
     items.map((item) =>
@@ -695,23 +738,27 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
 
   // Todas as páginas do mostruário têm o mesmo tamanho: a grade sempre reserva
   // 3 linhas, então a última página (com menos peças) sobra respiro em vez de
-  // virar uma página curta.
-  const gridTopBase = 300;
+  // virar uma página curta. Na última página esse respiro recebe o passo a
+  // passo de como encomendar.
+  const isLastPage = safePage === pages - 1;
+  const stepsHeight = isLastPage ? 160 : 0;
+  const gridTopBase = 240;
   const fullRows = Math.max(rows.length, SHOWCASE_PAGE_SIZE / SHOWCASE_COLUMNS);
   const gridHeight = rows.length * rowHeight + BAND_GAP * (rows.length - 1);
   const height =
     gridTopBase +
     fullRows * rowHeight +
     (fullRows - 1) * BAND_GAP +
+    stepsHeight +
     22 +
     46 +
     26;
   const footerTop = height - 72;
   const gridTop =
-    gridTopBase + Math.floor((footerTop - 22 - gridTopBase - gridHeight) / 2);
+    gridTopBase +
+    Math.floor((footerTop - 22 - stepsHeight - gridTopBase - gridHeight) / 2);
 
-  const badge = "Sob encomenda";
-  const badgeWidth = Math.round(badge.length * 8.1 + 40);
+  const title = safePage === 0 ? "Sob encomenda" : "Mais peças do mostruário";
   const footerText = `Chame no WhatsApp ${WHATSAPP_NUMBER}`;
   const footerWidth = Math.round(footerText.length * 9.4 + 44);
 
@@ -728,12 +775,12 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
     Math.floor((footerTop - gridTop - gridHeight - 20) / 2) -
     20;
   const stepsBlock =
-    rows.length < fullRows
-      ? `<text x="${WIDTH / 2}" y="${stepsTop}" text-anchor="middle" font-family="${SERIF}" font-size="24" font-weight="600" fill="${PALETTE.primary}">Como encomendar</text>
+    isLastPage
+      ? `<text x="${WIDTH / 2}" y="${stepsTop}" text-anchor="middle" font-family="${SERIF}" font-size="26" font-weight="700" fill="${PALETTE.primaryDeep}">Como encomendar</text>
   ${steps
     .map(
       (step, i) =>
-        `<text x="${WIDTH / 2}" y="${stepsTop + 24 + i * 20}" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">${escapeXml(step)}</text>`,
+        `<text x="${WIDTH / 2}" y="${stepsTop + 26 + i * 24}" text-anchor="middle" font-family="${SANS}" font-size="18" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(step)}</text>`,
     )
     .join("\n  ")}`
       : "";
@@ -770,10 +817,11 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
         `<clipPath id="showcase-clip-${index}"><rect x="${x}" y="${y}" width="${colWidth}" height="${photoHeight}" rx="14"/></clipPath>`,
       );
 
-      const nameTop = y + photoHeight + 26;
-      const colorBaseline = nameTop + (caption.nameLines.length - 1) * 21 + 16;
+      const nameTop = y + photoHeight + SHOWCASE_SPACING.textGap;
       const priceBaseline =
-        colorBaseline + (caption.colorLines.length - 1) * 16 + 18;
+        nameTop +
+        (caption.nameLines.length - 1) * SHOWCASE_SPACING.nameLineStep +
+        SHOWCASE_SPACING.namePriceGap;
 
       drawn.push(`
   <g filter="url(#showcase-shadow)">
@@ -792,18 +840,12 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
   ${caption.nameLines
     .map(
       (line, lineIndex) =>
-        `<text x="${x}" y="${nameTop + lineIndex * 21}" font-family="${SERIF}" font-size="${nameSize}" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
-    )
-    .join("")}
-  ${caption.colorLines
-    .map(
-      (line, lineIndex) =>
-        `<text x="${x}" y="${colorBaseline + lineIndex * 16}" font-family="${SANS}" font-size="${metaSize}" fill="${PALETTE.muted}">${escapeXml(line)}</text>`,
+        `<text x="${x}" y="${nameTop + lineIndex * SHOWCASE_SPACING.nameLineStep}" font-family="${SERIF}" font-size="${nameSize}" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(line)}</text>`,
     )
     .join("")}
   ${
     caption.price
-      ? `<text x="${x}" y="${priceBaseline}" font-family="${SANS}" font-size="${priceSize}" font-weight="600" fill="${PALETTE.primary}">${escapeXml(caption.price)}</text>`
+      ? `<text x="${x}" y="${priceBaseline}" font-family="${SANS}" font-size="${priceSize}" font-weight="700" fill="${PALETTE.primaryDeep}">${escapeXml(caption.price)}</text>`
       : ""
   }`);
     }
@@ -824,28 +866,18 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
       : `<circle cx="${PAD + 40}" cy="74" r="40" fill="${PALETTE.primary}"/>`
   }
 
-  <text x="${PAD + 96}" y="74" font-family="${SERIF}" font-size="34" font-weight="600" fill="${PALETTE.foreground}">${escapeXml(BRAND)}</text>
+  <text x="${PAD + 96}" y="74" font-family="${SERIF}" font-size="34" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(BRAND)}</text>
   <text x="${PAD + 96}" y="100" font-family="${SANS}" font-size="14" fill="${PALETTE.muted}">${escapeXml(SLOGAN)}</text>
-
-  <rect x="${WIDTH - PAD - badgeWidth}" y="52" width="${badgeWidth}" height="44" rx="22" fill="${PALETTE.secondary}"/>
-  <text x="${WIDTH - PAD - badgeWidth / 2}" y="80" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="600" fill="#ffffff">${escapeXml(badge)}</text>
 
   ${
     pages > 1
-      ? `<text x="${WIDTH - PAD}" y="122" text-anchor="end" font-family="${SANS}" font-size="13" fill="${PALETTE.muted}">Página ${safePage + 1} de ${pages}</text>`
+      ? `<text x="${WIDTH - PAD}" y="78" text-anchor="end" font-family="${SANS}" font-size="16" font-weight="700" fill="${PALETTE.muted}">Página ${safePage + 1} de ${pages}</text>`
       : ""
   }
 
   <path d="${wavyLine(PAD, WIDTH - PAD, 132)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
 
-  ${
-    safePage === 0
-      ? `<text x="${WIDTH / 2}" y="204" text-anchor="middle" font-family="${SERIF}" font-size="38" font-weight="600" fill="${PALETTE.foreground}">Não é bem como você queria?</text>
-  <text x="${WIDTH / 2}" y="244" text-anchor="middle" font-family="${SERIF}" font-size="32" font-weight="600" fill="${PALETTE.primary}">Encomende do seu jeito!</text>
-  <text x="${WIDTH / 2}" y="272" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Tapetes, bolsas e mesa posta do tamanho e da cor que você escolher — abaixo, o mostruário</text>`
-      : `<text x="${WIDTH / 2}" y="240" text-anchor="middle" font-family="${SERIF}" font-size="30" font-weight="600" fill="${PALETTE.foreground}">Mais peças do mostruário</text>
-  <text x="${WIDTH / 2}" y="272" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Continuação: encomende do tamanho e da cor que preferir</text>`
-  }
+  <text x="${WIDTH / 2}" y="196" text-anchor="middle" font-family="${SERIF}" font-size="44" font-weight="700" fill="${PALETTE.foreground}">${escapeXml(title)}</text>
 
   ${drawn.join("")}
 
@@ -853,8 +885,8 @@ export async function buildShowcaseSvg(page: number): Promise<string> {
 
   <path d="${wavyLine(PAD, WIDTH - PAD, footerTop)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
 
-  <rect x="${WIDTH / 2 - footerWidth / 2}" y="${footerTop + 18}" width="${footerWidth}" height="46" rx="23" fill="${PALETTE.primary}"/>
-  <text x="${WIDTH / 2}" y="${footerTop + 48}" text-anchor="middle" font-family="${SANS}" font-size="17" font-weight="600" fill="#ffffff">${escapeXml(footerText)}</text>
+  <rect x="${WIDTH / 2 - footerWidth / 2}" y="${footerTop + 16}" width="${footerWidth}" height="52" rx="26" fill="${PALETTE.primaryDeep}"/>
+  <text x="${WIDTH / 2}" y="${footerTop + 49}" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="700" fill="#ffffff">${escapeXml(footerText)}</text>
 </svg>`;
 }
 // Última página do PDF: "Entre em contato" com os quatro QR (WhatsApp,
@@ -960,14 +992,13 @@ export async function buildContactSvg(): Promise<string> {
   <path d="${wavyLine(PAD, WIDTH - PAD, 132)}" fill="none" stroke="${PALETTE.primary}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="13 7" opacity="0.55"/>
 
   <text x="${WIDTH / 2}" y="186" text-anchor="middle" font-family="${SERIF}" font-size="40" font-weight="600" fill="${PALETTE.foreground}">Entre em contato</text>
-  <text x="${WIDTH / 2}" y="214" text-anchor="middle" font-family="${SANS}" font-size="15" fill="${PALETTE.muted}">Escaneie o QR ou use o contato escrito abaixo</text>
 
   ${cards
     .map(
       (card) => `
   <g transform="rotate(${card.angle}, ${card.centerX}, ${card.centerY})" filter="url(#contact-shadow)">
     <rect x="${card.x}" y="${card.y}" width="${CONTACT_CARD_WIDTH}" height="${CONTACT_CARD_HEIGHT}" rx="18" fill="${PALETTE.card}" stroke="${PALETTE.border}" stroke-width="1.2"/>
-    <text x="${card.centerX}" y="${card.y + 32}" text-anchor="middle" font-family="${SANS}" font-size="21" font-weight="600" letter-spacing="1.2" fill="${PALETTE.muted}">${escapeXml(card.channel.label)}</text>
+    <text x="${card.centerX}" y="${card.y + 34}" text-anchor="middle" font-family="${SANS}" font-size="26" font-weight="600" letter-spacing="1.2" fill="${PALETTE.muted}">${escapeXml(card.channel.label)}</text>
     ${
       card.channel.qr
         ? `<image href="${card.channel.qr}" x="${card.qrX}" y="${card.qrY}" width="${CONTACT_QR}" height="${CONTACT_QR}" clip-path="url(#${card.clipId})"/>`

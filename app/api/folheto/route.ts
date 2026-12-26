@@ -8,7 +8,7 @@ import { FOLHETO_PAGE_SIZE, selectReadyItems } from "@/lib/folhetoSelection";
  * dispositivo, já que servidores como a Vercel não têm fontes instaladas (o
  * texto viraria □□□□).
  *
- * O folheto é entregue de 9 em 9 peças: `page` escolhe qual pedaço (0, 1, 2…),
+ * O folheto é entregue de 6 em 6 peças: `page` escolhe qual pedaço (0, 1, 2…),
  * e `pages` diz quantos pedaços existem. Um SVG por resposta mantém cada resposta
  * abaixo do limite de payload das funções da Vercel (4,5 MB).
  *

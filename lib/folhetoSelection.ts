@@ -2,38 +2,35 @@ import { ReadyProduct } from "@/types/product";
 import { getGalleryItems, getReadyProducts } from "@/lib/products";
 
 /**
- * Máximo de peças por página do folheto: 3 colunas × 3 linhas. Passou de 9, o
- * folheto continua na página seguinte.
+ * Máximo de peças por página do folheto: 3 colunas × 2 linhas. São menos peças
+ * por página de propósito: card maior, letra maior. Passou de 6, o folheto
+ * continua na página seguinte.
  */
-export const FOLHETO_PAGE_SIZE = 9;
+export const FOLHETO_PAGE_SIZE = 6;
 
 /**
- * Mostruário "Sob encomenda": 5 colunas × 3 linhas, igual à grade da galeria do
- * site em telas grandes.
+ * Mostruário "Sob encomenda": 4 colunas × 3 linhas. Menos colunas que a grade
+ * da galeria do site porque o folheto é lido no celular e a foto precisa ficar
+ * grande o bastante para reconhecer o ponto.
  */
-export const SHOWCASE_COLUMNS = 5;
+export const SHOWCASE_COLUMNS = 4;
 export const SHOWCASE_ROWS = 3;
 export const SHOWCASE_PAGE_SIZE = SHOWCASE_COLUMNS * SHOWCASE_ROWS;
 
 /**
- * Um modelo com muitas cores ocupa só 3 cards no mostruário: sobram as três
- * primeiras cores da lista. Assim o folheto não vira uma lista interminável de
- * variações do mesmo tapete.
+ * Mostruário "Sob encomenda": cada modelo aparece uma única vez, na primeira
+ * cor da lista. O mostruário serve para mostrar o modelo, não cada variação de
+ * cor — quem quer outra cor combina pelo WhatsApp.
  */
-export const SHOWCASE_COLORS_PER_PRODUCT = 3;
-
-/** Peças do mostruário "Sob encomenda", no máximo 3 cores por modelo. */
 export function getShowcaseItems() {
-  const taken = new Map<string, number>();
+  const seen = new Set<string>();
 
   return getGalleryItems().filter((item) => {
-    const used = taken.get(item.productName) ?? 0;
-
-    if (used >= SHOWCASE_COLORS_PER_PRODUCT) {
+    if (seen.has(item.productName)) {
       return false;
     }
 
-    taken.set(item.productName, used + 1);
+    seen.add(item.productName);
 
     return true;
   });

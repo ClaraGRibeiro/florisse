@@ -25,7 +25,7 @@ type ReadyShareModalProps = {
 /**
  * Frase discreta no fim da seção de produtos (só em "Pronta Entrega"): abre
  * uma janela em formato de galeria para escolher quais peças entram no folheto.
- * O download é um PDF: folheto de 9 em 9 peças, um card por peça e a página de
+ * O download é um PDF: folheto de 6 em 6 peças, um card por peça e a página de
  * contato no final.
  */
 export default function ReadyShareModal({ items }: ReadyShareModalProps) {
@@ -40,7 +40,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   });
 
   const includedItems = items.filter((item) => excluded[item.index] !== true);
-  // Folheto de 9 em 9 peças, um card por peça, o mostruário "Sob encomenda"
+  // Folheto de 6 em 6 peças, um card por peça, o mostruário "Sob encomenda"
   // (12 peças por página) e a página de contato no final.
   const totalPages =
     Math.ceil(includedItems.length / FOLHETO_PAGE_SIZE) +
