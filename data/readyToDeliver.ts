@@ -92,7 +92,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     color: "malva-bege",
     images: null,
     size: "75 × 45 cm",
-    price: 70,
+    price: 75,
     quantity: 1,
   },
   {
