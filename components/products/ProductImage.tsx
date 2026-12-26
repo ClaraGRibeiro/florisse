@@ -60,7 +60,7 @@ export default function ProductImage({
 
   if (!image) {
     return (
-      <div className="bg-muted relative aspect-9/12 w-full overflow-hidden">
+      <div className="bg-muted relative aspect-2/3 w-full overflow-hidden">
         <ImageWithFallback
           src=""
           alt={`Imagem indisponível para ${product.name} - ${formatColor(
@@ -79,7 +79,7 @@ export default function ProductImage({
 
   return (
     <div
-      className="bg-muted relative aspect-9/12 w-full overflow-hidden"
+      className="bg-muted relative aspect-2/3 w-full overflow-hidden"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

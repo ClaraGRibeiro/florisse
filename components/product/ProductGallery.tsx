@@ -75,7 +75,7 @@ export default function ProductGallery({
   return (
     <div className="relative mx-auto w-full max-w-120">
       <div
-        className="border-border/20 bg-muted/20 relative aspect-9/12 w-full touch-pan-y overflow-hidden rounded-4xl border shadow-sm"
+        className="border-border/20 bg-muted/20 relative aspect-2/3 w-full touch-pan-y overflow-hidden rounded-4xl border shadow-sm"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
