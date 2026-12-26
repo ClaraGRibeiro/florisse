@@ -112,7 +112,7 @@ const readyToDeliver: ReadyToDeliver[] = [
       marrom: [
         {
           url: "/products/tableware/trilho-tradicional/marrom-2.jpg",
-          alt: "6 (37 cm) e 100 × 25 cm",
+          alt: "100 × 25 cm e 37 cm",
         },
         {
           url: "/products/tableware/trilho-tradicional/marrom.jpg",
@@ -124,7 +124,7 @@ const readyToDeliver: ReadyToDeliver[] = [
         },
       ],
     },
-    size: "KIT 7 peças: 6 (37 cm) + 1 (100 × 25 cm)",
+    size: "100 × 25 cm e 37 cm",
     price: (25 + 25 + 25 + 25 + 25 + 25) * DISCOUNT + 45,
     quantity: 1,
   },
