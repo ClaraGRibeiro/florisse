@@ -905,7 +905,7 @@ const rugs = [
           alt: "68 cm",
         },
         {
-          url: "/products/rugs/tapete-maravilha/multicolorido-2.jpg",
+          url: "/products/rugs/tapete-moinho/multicolorido-2.jpg",
           alt: "68 cm",
         },
       ],
