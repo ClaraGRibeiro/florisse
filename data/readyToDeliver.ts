@@ -34,6 +34,15 @@ const readyToDeliver: ReadyToDeliver[] = [
   },
   {
     name: null,
+    productId: "tapete-sara",
+    color: "militar",
+    images: null,
+    size: "65 × 45 cm",
+    price: 25,
+    quantity: 1,
+  },
+  {
+    name: null,
     productId: "tapete-nina",
     color: "verde limao-bege",
     images: null,
