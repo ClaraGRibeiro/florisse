@@ -878,6 +878,39 @@ const rugs = [
       ],
     },
   },
+
+  // Tapete Moinho
+  {
+    name: "Tapete Moinho",
+    category: "Tapetes",
+    sales: 1,
+
+    sizes: [
+      {
+        label: "100 cm",
+        price: 250,
+      },
+      {
+        label: "150 cm",
+        price: 560,
+      },
+    ],
+
+    colors: ["multicolorido"],
+
+    images: {
+      "multicolorido": [
+        {
+          url: "/products/rugs/tapete-moinho/multicolorido.jpg",
+          alt: "105 cm",
+        },
+        {
+          url: "/products/rugs/tapete-maravilha/multicolorido-2.jpg",
+          alt: "105 cm",
+        },
+      ],
+    },
+  },
 ];
 
 export default rugs;

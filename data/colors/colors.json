@@ -150,5 +150,9 @@
   {
     "name": "bordo",
     "hex": "#7E2639"
+  },
+  {
+    "name": "multicolorido",
+    "hex": "#2CFF05"
   }
 ]

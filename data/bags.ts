@@ -26,7 +26,7 @@ const bags = [
     sizes: [
       {
         label: "35 × 35 × 10 cm",
-        price: 180,
+        price: 80,
       },
     ],
     colors: ["cru-bege"
