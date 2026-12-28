@@ -152,7 +152,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     productId: "tapete-moinho",
     color: "multicolorido",
     images: null,
-    size: "65 cm",
+    size: "68 cm",
     price: 70,
     quantity: 1,
   },

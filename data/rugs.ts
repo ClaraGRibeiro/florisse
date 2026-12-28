@@ -902,11 +902,11 @@ const rugs = [
       "multicolorido": [
         {
           url: "/products/rugs/tapete-moinho/multicolorido.jpg",
-          alt: "105 cm",
+          alt: "68 cm",
         },
         {
           url: "/products/rugs/tapete-maravilha/multicolorido-2.jpg",
-          alt: "105 cm",
+          alt: "68 cm",
         },
       ],
     },
