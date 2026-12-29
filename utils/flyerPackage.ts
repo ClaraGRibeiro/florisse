@@ -8,7 +8,11 @@ import { createPdf, type PdfImage } from "./pdf";
  * O SVG vem declarado em 2× o tamanho do desenho (2160 px de largura), então o
  * raster sai em ~260 dpi numa página de largura A4: aguenta o zoom sem pixelar.
  */
-async function rasterizeSvg(svg: string): Promise<PdfImage> {
+async function rasterizeSvg(svg: string): Promise<{
+  blob: Blob;
+  width: number;
+  height: number;
+}> {
   const objectUrl = URL.createObjectURL(
     new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
   );
@@ -43,14 +47,22 @@ async function rasterizeSvg(svg: string): Promise<PdfImage> {
       throw new Error("Falha ao converter a imagem.");
     }
 
-    return {
-      data: new Uint8Array(await blob.arrayBuffer()),
-      width: canvas.width,
-      height: canvas.height,
-    };
+    return { blob, width: canvas.width, height: canvas.height };
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
+}
+
+async function toPdfImage(raster: {
+  blob: Blob;
+  width: number;
+  height: number;
+}): Promise<PdfImage> {
+  return {
+    data: new Uint8Array(await raster.blob.arrayBuffer()),
+    width: raster.width,
+    height: raster.height,
+  };
 }
 
 type FolhetoResponse = {
@@ -86,16 +98,18 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
+type FlyerPage = {
+  svg: string;
+  name: string;
+};
+
 /**
- * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: páginas do
- * folheto (de 6 em 6 peças), um card por peça, o mostruário "Sob encomenda" e,
- * no final, a página "Entre em contato" com os QR de WhatsApp, Instagram, site
- * e Pix. `indices` são os índices da lista de peças prontas (vazio = todas).
+ * Monta as páginas do folheto na mesma ordem do PDF: páginas do folheto (de 6
+ * em 6 peças), um card por peça, o mostruário "Sob encomenda" e, no final, a
+ * página "Entre em contato". `indices` são os índices da lista de peças prontas
+ * (vazio = todas).
  */
-export async function downloadReadyPackage(
-  indices: number[],
-  onProgress?: (pages: number, total: number) => void,
-): Promise<number> {
+async function collectFlyerPages(indices: number[]): Promise<FlyerPage[]> {
   const query = new URLSearchParams();
 
   if (indices.length > 0) {
@@ -121,38 +135,59 @@ export async function downloadReadyPackage(
     // Cada pedaço do folheto vem numa resposta separada, igual aos cards.
     Promise.all(
       Array.from({ length: first.pages - 1 }, (_, page) =>
-        fetchJson<FolhetoResponse>(folhetoUrl(page + 1)).then(
-          (folheto) => folheto.folhetoSvg,
-        ),
+        fetchJson<FolhetoResponse>(folhetoUrl(page + 1)),
       ),
     ),
     Promise.all(
       first.indexes.map((index) =>
-        fetchJson<CardResponse>(`/api/folheto/card?item=${index}`).then(
-          (card) => card.svg,
-        ),
+        fetchJson<CardResponse>(`/api/folheto/card?item=${index}`),
       ),
     ),
     fetchJson<ShowcaseResponse>(showcaseUrl(0)).then(async (showcase) => {
       const rest = await Promise.all(
         Array.from({ length: showcase.pages - 1 }, (_, page) =>
-          fetchJson<ShowcaseResponse>(showcaseUrl(page + 1)).then(
-            (pageData) => pageData.svg,
-          ),
+          fetchJson<ShowcaseResponse>(showcaseUrl(page + 1)),
         ),
       );
 
-      return [showcase.svg, ...rest];
+      return [showcase, ...rest];
     }),
     fetchJson<ContactResponse>("/api/folheto/contact"),
   ]);
 
   // Folheto (1+ páginas), um card por peça, o mostruário e o contato no final.
-  const svgs = [first.folhetoSvg, ...otherPages, ...cards, ...showcase];
+  return [
+    { svg: first.folhetoSvg, name: "folheto-1" },
+    ...otherPages.map((folheto, position) => ({
+      svg: folheto.folhetoSvg,
+      name: `folheto-${position + 2}`,
+    })),
+    ...cards.map((card) => ({
+      svg: card.svg,
+      // O servidor já devolve o nome pronto ("tapete-cleo-malva.jpg").
+      name: card.name.replace(/\.jpg$/i, ""),
+    })),
+    ...showcase.map((page, position) => ({
+      svg: page.svg,
+      name: `encomenda-${position + 1}`,
+    })),
+    { svg: contact.svg, name: "contato" },
+  ];
+}
 
-  svgs.push(contact.svg);
+/**
+ * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: páginas do
+ * folheto (de 6 em 6 peças), um card por peça, o mostruário "Sob encomenda" e,
+ * no final, a página "Entre em contato" com os QR de WhatsApp, Instagram, site
+ * e Pix. `indices` são os índices da lista de peças prontas (vazio = todas).
+ */
+export async function downloadReadyPackage(
+  indices: number[],
+  onProgress?: (pages: number, total: number) => void,
+): Promise<number> {
+  const pages = await collectFlyerPages(indices);
 
-  const total = svgs.length;
+  const total = pages.length;
   const images: PdfImage[] = new Array(total);
 
   // Poucas páginas por vez: cada raster de 2160 px ocupa bastante memória.
@@ -163,7 +198,7 @@ export async function downloadReadyPackage(
   const workers = Array.from({ length: concurrency }, async () => {
     while (next < total) {
       const index = next++;
-      images[index] = await rasterizeSvg(svgs[index]);
+      images[index] = await toPdfImage(await rasterizeSvg(pages[index].svg));
       done += 1;
       onProgress?.(done, total);
     }
@@ -184,4 +219,47 @@ export async function downloadReadyPackage(
   URL.revokeObjectURL(objectUrl);
 
   return images.length;
+}
+
+/**
+ * Baixa cada página do folheto como um JPEG separado (sem zip): as páginas do
+ * folheto, um card por peça, o mostruário "Sob encomenda" e a página de contato.
+ * Cada arquivo é o mesmo raster que entra no PDF (2160 px de largura, JPEG 0.85),
+ * então a imagem é idêntica à página. O navegador não consegue escolher pasta,
+ * então os arquivos caem na pasta de downloads. Os downloads são escalonados
+ * porque o Chrome corta vários downloads disparados de uma só vez.
+ */
+export async function downloadReadyImages(
+  indices: number[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const pages = await collectFlyerPages(indices);
+  let saved = 0;
+
+  for (const [position, page] of pages.entries()) {
+    try {
+      const raster = await rasterizeSvg(page.svg);
+      const objectUrl = URL.createObjectURL(raster.blob);
+
+      const anchor = document.createElement("a");
+      // Número da página na ordem do PDF para manter a sequência ao baixar.
+      const number = String(position + 1).padStart(2, "0");
+
+      anchor.href = objectUrl;
+      anchor.download = `${number}-${page.name}.jpg`;
+      anchor.click();
+
+      URL.revokeObjectURL(objectUrl);
+      saved += 1;
+    } catch {
+      // Página indisponível: segue com as demais.
+    }
+
+    onProgress?.(saved, pages.length);
+
+    // Intervalo curto para o navegador não bloquear o download seguinte.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  return saved;
 }

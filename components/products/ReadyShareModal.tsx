@@ -2,12 +2,15 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { FaCheck, FaFilePdf, FaMinus, FaTimes } from "react-icons/fa";
+import { FaCheck, FaFilePdf, FaImage, FaMinus, FaTimes } from "react-icons/fa";
 
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 import { countShowcasePages, FOLHETO_PAGE_SIZE } from "@/lib/folhetoSelection";
-import { downloadReadyPackage } from "@/utils/flyerPackage";
+import {
+  downloadReadyImages,
+  downloadReadyPackage,
+} from "@/utils/flyerPackage";
 import { formatColor } from "@/utils/format";
 
 export type ReadyShareItem = {
@@ -25,14 +28,17 @@ type ReadyShareModalProps = {
 /**
  * Frase discreta no fim da seção de produtos (só em "Pronta Entrega"): abre
  * uma janela em formato de galeria para escolher quais peças entram no folheto.
- * O download é um PDF: folheto de 6 em 6 peças, um card por peça e a página de
- * contato no final.
+ * O download é um PDF (folheto de 6 em 6 peças, um card por peça, o mostruário
+ * "Sob encomenda" e a página de contato) ou cada página desse PDF como JPEG
+ * avulso.
  */
 export default function ReadyShareModal({ items }: ReadyShareModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [excluded, setExcluded] = useState<Record<number, boolean>>({});
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState("");
+  const [isDownloadingImages, setIsDownloadingImages] = useState(false);
+  const [imageProgress, setImageProgress] = useState("");
 
   const { dialogRef } = useModalAccessibility({
     isOpen,
@@ -76,6 +82,25 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
       .finally(() => {
         setIsDownloading(false);
         setIsOpen(false);
+      });
+  };
+
+  // Cada página do folheto vira um JPEG separado (folheto, cards, encomenda, contato).
+  const downloadImages = () => {
+    if (isDownloadingImages || includedItems.length === 0) {
+      return;
+    }
+
+    setIsDownloadingImages(true);
+    setImageProgress("");
+
+    downloadReadyImages(
+      includedItems.map((item) => item.index),
+      (done, total) => setImageProgress(`${done} de ${total}`),
+    )
+      .catch(() => undefined)
+      .finally(() => {
+        setIsDownloadingImages(false);
       });
   };
 
@@ -188,19 +213,18 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-muted text-xs">
-                  {includedItems.length} peças · {totalPages} páginas
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-muted text-xs">
+                    {includedItems.length} peças · {totalPages} páginas
+                  </p>
 
-                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={selectAll}
                     disabled={allIncluded}
                     aria-label="Selecionar todas as peças do folheto"
-                    className="border-border hover:border-primary/40 hover:text-primary text-muted flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    className="border-border/70 bg-background text-muted hover:border-primary/40 hover:text-primary focus-visible:ring-primary cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <FaCheck aria-hidden="true" />
                     Selecionar tudo
                   </button>
 
@@ -209,10 +233,27 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
                     onClick={deselectAll}
                     disabled={noneIncluded}
                     aria-label="Desmarcar todas as peças do folheto"
-                    className="border-border hover:border-primary/40 hover:text-primary text-muted flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    className="border-border/70 bg-background text-muted hover:border-primary/40 hover:text-primary focus-visible:ring-primary cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <FaMinus aria-hidden="true" />
                     Desmarcar tudo
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={downloadImages}
+                    disabled={isDownloadingImages || includedItems.length === 0}
+                    aria-label="Baixar cada página do folheto como imagem"
+                    className="border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <FaImage aria-hidden="true" />
+
+                    {isDownloadingImages
+                      ? imageProgress
+                        ? `Baixando… ${imageProgress}`
+                        : "Baixando…"
+                      : "Baixar imagens"}
                   </button>
 
                   <button
