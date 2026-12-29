@@ -380,11 +380,11 @@ const rugs = [
       "bege-marrom": [
         {
           url: "/products/rugs/tapete-janine/bege-marrom.jpg",
-          alt: "70 × 50 cm",
+          alt: "74 × 52 cm",
         },
         {
           url: "/products/rugs/tapete-janine/bege-marrom-2.jpg",
-          alt: "70 × 50 cm",
+          alt: "74 × 52 cm",
         },
       ],
 

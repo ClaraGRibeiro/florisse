@@ -73,7 +73,7 @@ const readyToDeliver: ReadyToDeliver[] = [
     productId: "tapete-janine",
     color: "bege-marrom",
     images: null,
-    size: "70 × 50 cm",
+    size: "74 × 52 cm",
     price: 50,
     quantity: 2,
   },
