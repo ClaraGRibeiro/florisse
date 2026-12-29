@@ -1,6 +1,5 @@
 "use client";
 
-import colorsData from "@/data/colors/colors.json";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FaArrowLeft, FaPalette, FaPinterest } from "react-icons/fa";
@@ -8,9 +7,8 @@ import { FaArrowLeft, FaPalette, FaPinterest } from "react-icons/fa";
 import { useCart } from "@/hooks/useCart";
 
 import { WHATSAPP } from "@/data/config";
+import { getDisplayColors } from "@/lib/colors";
 import { getProductBySlug, getProducts } from "@/lib/products";
-
-import { Color } from "@/types/color";
 
 import MiniCart from "@/components/cart/MiniCart";
 import ProductGallery from "@/components/product/ProductGallery";
@@ -21,7 +19,7 @@ import Share from "@/components/product/Share";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
-const colors = colorsData as Color[];
+const colors = getDisplayColors();
 
 type ProductClientProps = {
   slug: string;

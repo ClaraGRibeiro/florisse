@@ -3,18 +3,14 @@
 import { useMemo, useState } from "react";
 import { FaCheck, FaSearch, FaTimes } from "react-icons/fa";
 
-import colorsData from "@/data/colors/colors.json";
-
 import type { CartItemType } from "@/components/cart/types";
 import type { Product } from "@/types/product";
 import { formatColor } from "@/utils/format";
 import { getGradient, getSwatchBackground } from "@/utils/gradient";
 import type { CartItemEditorValues } from "./types";
+import { getDisplayColors } from "@/lib/colors";
 
-type ColorData = {
-  name: string;
-  hex: string;
-};
+const colors = getDisplayColors();
 
 type CartItemEditorProps = {
   item: CartItemType;
@@ -22,8 +18,6 @@ type CartItemEditorProps = {
   onClose: () => void;
   onSave: (values: CartItemEditorValues) => void | Promise<void>;
 };
-
-const colors: ColorData[] = colorsData;
 
 export default function CartItemEditor({
   item,

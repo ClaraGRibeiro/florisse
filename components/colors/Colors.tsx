@@ -2,7 +2,7 @@
 
 import colorPaletteData from "@/data/colors/color-palettes.json";
 import colorsCombinationData from "@/data/colors/colors-combination.json";
-import colorsData from "@/data/colors/colors.json";
+import { getDisplayColors } from "@/lib/colors";
 import { getProducts } from "@/lib/products";
 import ColorMixer from "./ColorMixer";
 
@@ -16,12 +16,7 @@ import { getProductSlug, getProductUrl } from "@/lib/productUrl";
 import { formatCategory, formatColor, formatPath } from "@/utils/format";
 import { getSwatchBackground, getSwatchColors } from "@/utils/gradient";
 
-interface Color {
-  name: string;
-  hex: string;
-}
-
-const colors = colorsData as Color[];
+const colors = getDisplayColors();
 const products = getProducts();
 
 type Palette = {

@@ -1,17 +1,12 @@
 "use client";
 
-import colorsData from "@/data/colors/colors.json";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
+import { getDisplayColors } from "@/lib/colors";
 import { getSwatchBackground } from "@/utils/gradient";
 
-interface Color {
-  name: string;
-  hex: string;
-}
-
-const colors = colorsData as Color[];
+const colors = getDisplayColors();
 
 export default function ColorsPreview() {
   return (

@@ -33,6 +33,23 @@ const normalizeColor = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
 
+/**
+ * "Multicolorido" não é uma cor de catálogo: é o acabamento de peças
+ * específicas (Tapete Moinho, Tapete Janine). Ele continua nas peças, no
+ * folheto e na galeria, mas não entra na página de cores, nas paletas, no
+ * mixer nem nos seletores de cor.
+ */
+export const PRODUCT_ONLY_COLORS = ["multicolorido"];
+
+export function isProductOnlyColor(name: string): boolean {
+  return PRODUCT_ONLY_COLORS.includes(normalizeColor(name));
+}
+
+/** Cores que podem ser escolhidas/expostas fora das peças. */
+export function getDisplayColors(): Color[] {
+  return colors.filter((color) => !isProductOnlyColor(color.name));
+}
+
 // "Multicolorido" não tem um tom único: o swatch vira um arco-íris, igual ao
 // CSS de utils/gradient.ts.
 export function getColorHex(color: string): string[] {
