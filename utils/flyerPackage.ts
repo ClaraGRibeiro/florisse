@@ -104,12 +104,33 @@ type FlyerPage = {
 };
 
 /**
+ * Quais tipos de página entram no folheto. Cada um é opcional: quem só quer
+ * mostrar o mostruário, por exemplo, desmarca o folheto e os cards.
+ */
+export type FlyerSections = {
+  folheto: boolean;
+  cards: boolean;
+  showcase: boolean;
+  contact: boolean;
+};
+
+export const DEFAULT_FLYER_SECTIONS: FlyerSections = {
+  folheto: true,
+  cards: true,
+  showcase: true,
+  contact: true,
+};
+
+/**
  * Monta as páginas do folheto na mesma ordem do PDF: páginas do folheto (de 6
  * em 6 peças), um card por peça, o mostruário "Sob encomenda" e, no final, a
- * página "Entre em contato". `indices` são os índices da lista de peças prontas
- * (vazio = todas).
+ * página "Entre em contato" — só os tipos marcados em `sections`. `indices` são
+ * os índices da lista de peças prontas (vazio = todas).
  */
-async function collectFlyerPages(indices: number[]): Promise<FlyerPage[]> {
+async function collectFlyerPages(
+  indices: number[],
+  sections: FlyerSections,
+): Promise<FlyerPage[]> {
   const query = new URLSearchParams();
 
   if (indices.length > 0) {
@@ -129,63 +150,74 @@ async function collectFlyerPages(indices: number[]): Promise<FlyerPage[]> {
   // O mostruário também vem fatiado: a primeira resposta diz quantas páginas há.
   const showcaseUrl = (page: number) => `/api/folheto/encomenda?page=${page}`;
 
-  const first = await fetchJson<FolhetoResponse>(folhetoUrl(0));
-
-  const [otherPages, cards, showcase, contact] = await Promise.all([
+  const [folhetoPages, cards, showcase, contact] = await Promise.all([
     // Cada pedaço do folheto vem numa resposta separada, igual aos cards.
-    Promise.all(
-      Array.from({ length: first.pages - 1 }, (_, page) =>
-        fetchJson<FolhetoResponse>(folhetoUrl(page + 1)),
-      ),
-    ),
-    Promise.all(
-      first.indexes.map((index) =>
-        fetchJson<CardResponse>(`/api/folheto/card?item=${index}`),
-      ),
-    ),
-    fetchJson<ShowcaseResponse>(showcaseUrl(0)).then(async (showcase) => {
-      const rest = await Promise.all(
-        Array.from({ length: showcase.pages - 1 }, (_, page) =>
-          fetchJson<ShowcaseResponse>(showcaseUrl(page + 1)),
-        ),
-      );
+    sections.folheto && indices.length > 0
+      ? fetchJson<FolhetoResponse>(folhetoUrl(0)).then(async (first) => {
+          const otherPages = await Promise.all(
+            Array.from({ length: first.pages - 1 }, (_, page) =>
+              fetchJson<FolhetoResponse>(folhetoUrl(page + 1)),
+            ),
+          );
 
-      return [showcase, ...rest];
-    }),
-    fetchJson<ContactResponse>("/api/folheto/contact"),
+          return [
+            { svg: first.folhetoSvg, name: "folheto-1" },
+            ...otherPages.map((folheto, position) => ({
+              svg: folheto.folhetoSvg,
+              name: `folheto-${position + 2}`,
+            })),
+          ];
+        })
+      : Promise.resolve([] as FlyerPage[]),
+    sections.cards
+      ? Promise.all(
+          indices.map((index) =>
+            fetchJson<CardResponse>(`/api/folheto/card?item=${index}`),
+          ),
+        )
+      : Promise.resolve([] as FlyerPage[]),
+    sections.showcase
+      ? fetchJson<ShowcaseResponse>(showcaseUrl(0)).then(async (showcase) => {
+          const rest = await Promise.all(
+            Array.from({ length: showcase.pages - 1 }, (_, page) =>
+              fetchJson<ShowcaseResponse>(showcaseUrl(page + 1)),
+            ),
+          );
+
+          return [showcase, ...rest].map((page, position) => ({
+            svg: page.svg,
+            name: `encomenda-${position + 1}`,
+          }));
+        })
+      : Promise.resolve([] as FlyerPage[]),
+    sections.contact
+      ? fetchJson<ContactResponse>("/api/folheto/contact").then((contact) => [
+          { svg: contact.svg, name: "contato" },
+        ])
+      : Promise.resolve([] as FlyerPage[]),
   ]);
 
   // Folheto (1+ páginas), um card por peça, o mostruário e o contato no final.
-  return [
-    { svg: first.folhetoSvg, name: "folheto-1" },
-    ...otherPages.map((folheto, position) => ({
-      svg: folheto.folhetoSvg,
-      name: `folheto-${position + 2}`,
-    })),
-    ...cards.map((card) => ({
-      svg: card.svg,
-      // O servidor já devolve o nome pronto ("tapete-cleo-malva.jpg").
-      name: card.name.replace(/\.jpg$/i, ""),
-    })),
-    ...showcase.map((page, position) => ({
-      svg: page.svg,
-      name: `encomenda-${position + 1}`,
-    })),
-    { svg: contact.svg, name: "contato" },
-  ];
+  return [...folhetoPages, ...cards, ...showcase, ...contact];
 }
 
 /**
- * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: páginas do
- * folheto (de 6 em 6 peças), um card por peça, o mostruário "Sob encomenda" e,
- * no final, a página "Entre em contato" com os QR de WhatsApp, Instagram, site
- * e Pix. `indices` são os índices da lista de peças prontas (vazio = todas).
+ * Baixa o folheto + um card por peça pronta e entrega tudo num PDF: as páginas
+ * marcadas em `sections` (folheto de 6 em 6 peças, um card por peça, o
+ * mostruário "Sob encomenda" e a página "Entre em contato" com os QR de
+ * WhatsApp, Instagram, site e Pix). `indices` são os índices da lista de peças
+ * prontas (vazio = todas).
  */
 export async function downloadReadyPackage(
   indices: number[],
+  sections: FlyerSections,
   onProgress?: (pages: number, total: number) => void,
 ): Promise<number> {
-  const pages = await collectFlyerPages(indices);
+  const pages = await collectFlyerPages(indices, sections);
+
+  if (pages.length === 0) {
+    return 0;
+  }
 
   const total = pages.length;
   const images: PdfImage[] = new Array(total);
@@ -231,9 +263,15 @@ export async function downloadReadyPackage(
  */
 export async function downloadReadyImages(
   indices: number[],
+  sections: FlyerSections,
   onProgress?: (done: number, total: number) => void,
 ): Promise<number> {
-  const pages = await collectFlyerPages(indices);
+  const pages = await collectFlyerPages(indices, sections);
+
+  if (pages.length === 0) {
+    return 0;
+  }
+
   let saved = 0;
 
   for (const [position, page] of pages.entries()) {
