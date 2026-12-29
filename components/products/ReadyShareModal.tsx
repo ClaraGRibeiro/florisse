@@ -52,6 +52,14 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
     setExcluded((current) => ({ ...current, [index]: !current[index] }));
   };
 
+  const allIncluded = includedItems.length === items.length;
+  const noneIncluded = includedItems.length === 0;
+
+  const selectAll = () => setExcluded({});
+
+  const deselectAll = () =>
+    setExcluded(Object.fromEntries(items.map((item) => [item.index, true])));
+
   const download = () => {
     if (isDownloading || includedItems.length === 0) {
       return;
@@ -112,7 +120,7 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
                   </h3>
 
                   <p className="text-muted mt-1 text-xs">
-                    Clique na peça para tirar ela do folheto.
+                    Clique na peça para incluir ou tirar ela do folheto.
                   </p>
                 </div>
 
@@ -179,25 +187,49 @@ export default function ReadyShareModal({ items }: ReadyShareModalProps) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-muted text-xs">
                   {includedItems.length} peças · {totalPages} páginas
                 </p>
 
-                <button
-                  type="button"
-                  onClick={download}
-                  disabled={isDownloading || includedItems.length === 0}
-                  className="bg-primary text-primary-foreground flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <FaFilePdf aria-hidden="true" />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={selectAll}
+                    disabled={allIncluded}
+                    aria-label="Selecionar todas as peças do folheto"
+                    className="border-border hover:border-primary/40 hover:text-primary text-muted flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <FaCheck aria-hidden="true" />
+                    Selecionar tudo
+                  </button>
 
-                  {isDownloading
-                    ? progress
-                      ? `Gerando… ${progress}`
-                      : "Gerando…"
-                    : "Baixar PDF"}
-                </button>
+                  <button
+                    type="button"
+                    onClick={deselectAll}
+                    disabled={noneIncluded}
+                    aria-label="Desmarcar todas as peças do folheto"
+                    className="border-border hover:border-primary/40 hover:text-primary text-muted flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <FaMinus aria-hidden="true" />
+                    Desmarcar tudo
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={download}
+                    disabled={isDownloading || includedItems.length === 0}
+                    className="bg-primary text-primary-foreground flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <FaFilePdf aria-hidden="true" />
+
+                    {isDownloading
+                      ? progress
+                        ? `Gerando… ${progress}`
+                        : "Gerando…"
+                      : "Baixar PDF"}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
