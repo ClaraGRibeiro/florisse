@@ -8,7 +8,7 @@ import colorsData from "@/data/colors/colors.json";
 import type { CartItemType } from "@/components/cart/types";
 import type { Product } from "@/types/product";
 import { formatColor } from "@/utils/format";
-import { getGradient } from "@/utils/gradient";
+import { getGradient, getSwatchBackground } from "@/utils/gradient";
 import type { CartItemEditorValues } from "./types";
 
 type ColorData = {
@@ -265,7 +265,7 @@ export default function CartItemEditor({
                       >
                         <span
                           className="border-border h-6 w-6 shrink-0 rounded-full border"
-                          style={{ background: color.hex }}
+                          style={{ background: getSwatchBackground(color) }}
                         />
 
                         <span className="flex-1">
@@ -301,7 +301,7 @@ export default function CartItemEditor({
                     >
                       <span
                         className="border-border h-4 w-4 rounded-full border"
-                        style={{ background: color.hex }}
+                        style={{ background: getSwatchBackground(color) }}
                       />
                       {formatColor(colorName)}
                       <FaTimes size={9} />

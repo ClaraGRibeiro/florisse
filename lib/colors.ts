@@ -5,6 +5,7 @@ import colorsData from "@/data/colors/colors.json";
 import { getProductSlug } from "@/lib/productUrl";
 import { Product } from "@/types/product";
 import { formatCategory, formatPath } from "@/utils/format";
+import { isMulticolorido, RAINBOW_COLORS } from "@/utils/gradient";
 
 export interface Color {
   name: string;
@@ -32,17 +33,23 @@ const normalizeColor = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
 
+// "Multicolorido" não tem um tom único: o swatch vira um arco-íris, igual ao
+// CSS de utils/gradient.ts.
 export function getColorHex(color: string): string[] {
   const colorMap = new Map(colors.map((item) => [item.name, item.hex]));
 
-  return color.split("-").map((part) => {
+  return color.split("-").flatMap((part) => {
+    if (isMulticolorido(part)) {
+      return RAINBOW_COLORS;
+    }
+
     const hex = colorMap.get(part);
 
     if (!hex) {
       console.warn(`Cor "${part}" não encontrada em colors.json.`);
     }
 
-    return hex ?? "#000000";
+    return [hex ?? "#000000"];
   });
 }
 

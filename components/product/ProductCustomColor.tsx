@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { FaSearch, FaTimes } from "react-icons/fa";
 
 import { Color } from "@/types/color";
-import { getGradient } from "@/utils/gradient";
+import { getSwatchBackground } from "@/utils/gradient";
 
 type ProductCustomColorProps = {
   colors: Color[];
@@ -91,7 +91,7 @@ export default function ProductCustomColor({
                     <span
                       className="border-border h-7 w-7 shrink-0 rounded-full border shadow-sm"
                       style={{
-                        background: getGradient([color.hex]),
+                        background: getSwatchBackground(color),
                       }}
                       aria-hidden="true"
                     />
@@ -135,7 +135,7 @@ export default function ProductCustomColor({
                 <span
                   className="border-border/70 h-6 w-6 rounded-full border"
                   style={{
-                    background: getGradient([color.hex]),
+                    background: getSwatchBackground(color),
                   }}
                   aria-hidden="true"
                 />

@@ -14,6 +14,7 @@ import { FaBrush, FaPalette, FaPinterest } from "react-icons/fa";
 
 import { getProductSlug, getProductUrl } from "@/lib/productUrl";
 import { formatCategory, formatColor, formatPath } from "@/utils/format";
+import { getSwatchBackground, getSwatchColors } from "@/utils/gradient";
 
 interface Color {
   name: string;
@@ -183,7 +184,7 @@ export default function Colors() {
                     isLight ? "border-border border" : ""
                   }`}
                   style={{
-                    backgroundColor: color.hex,
+                    background: getSwatchBackground(color),
                   }}
                 >
                   <div className="absolute inset-0 rounded-full bg-linear-to-br from-white/20 via-transparent to-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -264,7 +265,7 @@ export default function Colors() {
             <div className="border-border flex items-center gap-3 border-b px-5 py-5 sm:px-6 sm:py-6">
               <div
                 className="border-border h-11 w-11 shrink-0 rounded-full border shadow-sm sm:h-12 sm:w-12"
-                style={{ backgroundColor: activeColorData.hex }}
+                style={{ background: getSwatchBackground(activeColorData) }}
                 aria-hidden="true"
               />
 
@@ -312,12 +313,15 @@ export default function Colors() {
                       )
                       .filter(Boolean);
 
-                    const slice = 100 / validColors.length;
+                    const stops = validColors.flatMap((color) =>
+                      color ? getSwatchColors(color) : [],
+                    );
+                    const slice = 100 / stops.length;
 
-                    const gradient = `conic-gradient(${validColors
+                    const gradient = `conic-gradient(${stops
                       .map(
-                        (color, colorIndex) =>
-                          `${color!.hex} ${colorIndex * slice}% ${(colorIndex + 1) * slice}%`,
+                        (hex, stopIndex) =>
+                          `${hex} ${(stopIndex * slice).toFixed(2)}% ${((stopIndex + 1) * slice).toFixed(2)}%`,
                       )
                       .join(", ")})`;
 
@@ -382,7 +386,7 @@ export default function Colors() {
                                         : "group-hover/color:scale-125"
                                     }`}
                                     style={{
-                                      backgroundColor: foundColor.hex,
+                                      background: getSwatchBackground(foundColor),
                                     }}
                                   />
 
@@ -632,7 +636,7 @@ export default function Colors() {
                         <div
                           className="border-border h-14 w-full overflow-hidden rounded-xl border shadow-sm transition-all duration-300 group-hover/color:-translate-y-0.5 group-hover/color:shadow-md sm:h-16"
                           style={{
-                            backgroundColor: foundColor.hex,
+                            background: getSwatchBackground(foundColor),
                           }}
                         >
                           <div className="h-full w-full bg-linear-to-br from-white/15 via-transparent to-black/10 opacity-0 transition-opacity group-hover/color:opacity-100" />

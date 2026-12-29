@@ -10,6 +10,7 @@ import colorsData from "@/data/colors/colors.json";
 import { GalleryItem } from "@/lib/products";
 import { formatColor } from "@/utils/format";
 import { getProductUrl } from "@/lib/productUrl";
+import { getSwatchBackground } from "@/utils/gradient";
 
 interface GalleryProps {
   items: GalleryItem[];
@@ -324,7 +325,7 @@ export default function Gallery({ items }: GalleryProps) {
                 <span
                   aria-hidden="true"
                   className="h-4 w-4 rounded-full border border-black/10 shadow-sm"
-                  style={{ backgroundColor: color.hex }}
+                  style={{ background: getSwatchBackground(color) }}
                 />
 
                 <span>

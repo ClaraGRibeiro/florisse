@@ -4,6 +4,8 @@ import colorsData from "@/data/colors/colors.json";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
+import { getSwatchBackground } from "@/utils/gradient";
+
 interface Color {
   name: string;
   hex: string;
@@ -58,7 +60,7 @@ export default function ColorsPreview() {
                       className={`aspect-square rounded-xl shadow-sm transition-all duration-500 group-hover:scale-[0.98] sm:rounded-2xl ${
                         index >= 18 ? "hidden sm:block" : ""
                       } ${isLight ? "border-border border" : ""}`}
-                      style={{ backgroundColor: color.hex }}
+                      style={{ background: getSwatchBackground(color) }}
                       initial={{ opacity: 0, scale: 0.75, rotate: -4 }}
                       whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
                       viewport={{ once: true }}

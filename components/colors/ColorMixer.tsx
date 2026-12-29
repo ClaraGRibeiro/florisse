@@ -6,6 +6,7 @@ import { FaCheck, FaRedo } from "react-icons/fa";
 
 import { Color } from "@/lib/colors";
 import { formatColor } from "@/utils/format";
+import { getSwatchBackground, getSwatchColors } from "@/utils/gradient";
 
 type ColorMixerProps = {
   colors: Color[];
@@ -24,12 +25,14 @@ export default function ColorMixer({ colors }: ColorMixerProps) {
     [colors, selectedColors],
   );
 
+  const stops = selectedColorData.flatMap(getSwatchColors);
+
   const gradient =
-    selectedColorData.length > 0
-      ? `conic-gradient(${selectedColorData
+    stops.length > 0
+      ? `conic-gradient(${stops
           .map(
-            (color, index) =>
-              `${color.hex} ${(index / selectedColorData.length) * 100}% ${((index + 1) / selectedColorData.length) * 100}%`,
+            (hex, stopIndex) =>
+              `${hex} ${((stopIndex / stops.length) * 100).toFixed(2)}% ${(((stopIndex + 1) / stops.length) * 100).toFixed(2)}%`,
           )
           .join(", ")})`
       : "conic-gradient(#e8e2dc 0% 25%, #f5f1ec 25% 50%, #e8e2dc 50% 75%, #f5f1ec 75% 100%)";
@@ -101,7 +104,7 @@ export default function ColorMixer({ colors }: ColorMixerProps) {
                 >
                   <span
                     className="border-border h-3 w-3 rounded-full border"
-                    style={{ backgroundColor: color.hex }}
+                    style={{ background: getSwatchBackground(color) }}
                   />
                   {formatColor(color.name)}
                 </span>
@@ -168,7 +171,7 @@ export default function ColorMixer({ colors }: ColorMixerProps) {
                         ? "border-border border"
                         : ""
                     }`}
-                    style={{ backgroundColor: color.hex }}
+                    style={{ background: getSwatchBackground(color) }}
                   >
                     <div className="absolute inset-0 rounded-full bg-linear-to-br from-white/20 via-transparent to-black/10" />
 

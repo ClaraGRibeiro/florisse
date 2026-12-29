@@ -11,6 +11,7 @@ import {
 } from "@/lib/colors";
 import ColorProductCard from "@/components/colors/ColorProductCard";
 import { Product } from "@/types/product";
+import { getSwatchBackground } from "@/utils/gradient";
 
 type ColorModalProps = {
   selectedColorName: string | null;
@@ -89,7 +90,7 @@ export default function ColorModal({
               <div className="flex items-center gap-4">
                 <div
                   className="border-border h-12 w-12 shrink-0 rounded-full border shadow-md"
-                  style={{ backgroundColor: activeColorData.hex }}
+                  style={{ background: getSwatchBackground(activeColorData) }}
                   aria-hidden="true"
                 />
 
@@ -174,7 +175,7 @@ export default function ColorModal({
                                 <div
                                   className="border-border h-16 w-full overflow-hidden rounded-xl border shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md"
                                   style={{
-                                    backgroundColor: foundColor.hex,
+                                    background: getSwatchBackground(foundColor),
                                   }}
                                 >
                                   <div className="h-full w-full bg-linear-to-br from-white/15 via-transparent to-black/10 opacity-0 transition-opacity group-hover:opacity-100" />

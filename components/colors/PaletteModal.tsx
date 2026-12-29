@@ -5,6 +5,7 @@ import { FaPalette } from "react-icons/fa";
 import { Color, Palette } from "@/lib/colors";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 import { formatPath } from "@/utils/format";
+import { getSwatchBackground } from "@/utils/gradient";
 
 type PaletteModalProps = {
   isOpen: boolean;
@@ -130,7 +131,7 @@ export default function PaletteModal({
                           >
                             <div
                               className="border-border h-14 w-full overflow-hidden rounded-xl border shadow-sm transition-all duration-300 group-hover/color:-translate-y-0.5 group-hover/color:shadow-md sm:h-16"
-                              style={{ backgroundColor: foundColor.hex }}
+                              style={{ background: getSwatchBackground(foundColor) }}
                             >
                               <div className="h-full w-full bg-linear-to-br from-white/15 via-transparent to-black/10 opacity-0 transition-opacity group-hover/color:opacity-100" />
                             </div>
