@@ -28,3 +28,16 @@ As vendas são do **modelo inteiro**, nunca por tamanho.
 
 - `sales` fica no produto (`data/rugs.ts`, `data/tableware.ts`, `data/bags.ts`) e é lido em `lib/products.ts`, `lib/relatedProducts.ts`, `components/products/ProductCard.tsx`, `components/product/ProductGallery.tsx`, `components/layout/Hero.tsx` e `components/layout/Products.tsx`.
 - `sizes` não tem campo `sales`: só `label`, `price` e `noDiscount` (kit).
+- Kits não são escritos à mão: `data/sizes.ts` tem `withKits` e `kit(...)`, que derivam
+  `label`, `price` e `noDiscount` dos tamanhos avulsos do modelo.
+
+  ```ts
+  sizes: withKits([
+    { label: "70 × 50 cm", price: 55 },
+    { label: "120 × 50 cm", price: 150 },
+    kit("120 × 50 cm", "120 × 50 cm"), // KIT 2 peças: 2 (120 × 50 cm)
+    kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+  ])
+  ```
+
+  Mudar o `price` de um tamanho avulso atualiza automaticamente todos os kits do modelo.

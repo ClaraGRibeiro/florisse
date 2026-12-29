@@ -1,4 +1,4 @@
-import { DISCOUNT } from "./config";
+import { kit, withKits } from "./sizes";
 
 const tableware = [
   // Sousplat Tradicional
@@ -7,17 +7,10 @@ const tableware = [
     category: "Mesa Posta",
     sales: 2,
 
-    sizes: [
-      {
-        label: "37 cm",
-        price: 25,
-      },
-      {
-        label: "KIT 6 peças: 6 (37 cm)",
-        price: (25 + 25 + 25 + 25 + 25 + 25) * DISCOUNT,
-        noDiscount: 25 + 25 + 25 + 25 + 25 + 25,
-      },
-    ],
+    sizes: withKits([
+      { label: "37 cm", price: 25 },
+      kit("37 cm", "37 cm", "37 cm", "37 cm", "37 cm", "37 cm"),
+    ]),
 
     colors: ["malva", "marrom"],
 
@@ -73,17 +66,10 @@ const tableware = [
     category: "Mesa Posta",
     sales: 0,
 
-    sizes: [
-      {
-        label: "37 cm",
-        price: 25,
-      },
-      {
-        label: "KIT 6 peças: 6 (37 cm)",
-        price: (25 + 25 + 25 + 25 + 25 + 25) * DISCOUNT,
-        noDiscount: 25 + 25 + 25 + 25 + 25 + 25,
-      },
-    ],
+    sizes: withKits([
+      { label: "37 cm", price: 25 },
+      kit("37 cm", "37 cm", "37 cm", "37 cm", "37 cm", "37 cm"),
+    ]),
 
     colors: ["cinza", "vermelho"],
 
@@ -121,7 +107,7 @@ const tableware = [
   //   category: "Mesa Posta",
   //   sales: 0,
 
-  //   sizes: [
+  //
   //     {
   //       label: "37 cm",
   //       price: 30,

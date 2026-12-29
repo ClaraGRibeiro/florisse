@@ -1,4 +1,4 @@
-import { DISCOUNT } from "./config";
+import { kit, withKits } from "./sizes";
 
 const rugs = [
   // Tapete Sara
@@ -7,30 +7,13 @@ const rugs = [
     category: "Tapetes",
     sales: 0,
 
-    sizes: [
-      {
-        label: "65 × 45 cm",
-        price: 30,
-      },
-      {
-        label: "100 × 45 cm",
-        price: 70,
-      },
-      {
-        label: "120 × 45 cm",
-        price: 95,
-      },
-      {
-        label: "KIT 2 peças: (100 × 45 cm)",
-        price: (70 + 70) * DISCOUNT,
-        noDiscount: 70 + 70,
-      },
-      {
-        label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (30 + 30 + 95) * DISCOUNT,
-        noDiscount: 30 + 30 + 95,
-      },
-    ],
+    sizes: withKits([
+      { label: "65 × 45 cm", price: 35 },
+      { label: "100 × 45 cm", price: 70 },
+      { label: "120 × 45 cm", price: 100 },
+      kit("100 × 45 cm", "100 × 45 cm"),
+      kit("65 × 45 cm", "65 × 45 cm", "120 × 45 cm"),
+    ]),
 
     colors: ["verde militar"],
 
@@ -54,30 +37,13 @@ const rugs = [
     category: "Tapetes",
     sales: 4,
 
-    sizes: [
-      {
-        label: "65 × 45 cm",
-        price: 30,
-      },
-      {
-        label: "100 × 45 cm",
-        price: 70,
-      },
-      {
-        label: "120 × 45 cm",
-        price: 95,
-      },
-      {
-        label: "KIT 2 peças: (100 × 45 cm)",
-        price: (70 + 70) * DISCOUNT,
-        noDiscount: 70 + 70,
-      },
-      {
-        label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (30 + 30 + 95) * DISCOUNT,
-        noDiscount: 30 + 30 + 95,
-      },
-    ],
+    sizes: withKits([
+      { label: "65 × 45 cm", price: 35 },
+      { label: "100 × 45 cm", price: 70 },
+      { label: "120 × 45 cm", price: 100 },
+      kit("100 × 45 cm", "100 × 45 cm"),
+      kit("65 × 45 cm", "65 × 45 cm", "120 × 45 cm"),
+    ]),
 
     colors: ["malva", "verde limao"],
 
@@ -115,30 +81,13 @@ const rugs = [
     category: "Tapetes",
     sales: 4,
 
-    sizes: [
-      {
-        label: "65 × 45 cm",
-        price: 40,
-      },
-      {
-        label: "100 × 45 cm",
-        price: 90,
-      },
-      {
-        label: "120 × 45 cm",
-        price: 125,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 45 cm)",
-        price: (90 + 90) * DISCOUNT,
-        noDiscount: 90 + 90,
-      },
-      {
-        label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (40 + 40 + 125) * DISCOUNT,
-        noDiscount: 40 + 40 + 125,
-      },
-    ],
+    sizes: withKits([
+      { label: "65 × 45 cm", price: 40 },
+      { label: "100 × 45 cm", price: 75 },
+      { label: "120 × 45 cm", price: 115 },
+      kit("100 × 45 cm", "100 × 45 cm"),
+      kit("65 × 45 cm", "65 × 45 cm", "120 × 45 cm"),
+    ]),
 
     colors: ["bordo", "cinza"],
 
@@ -172,30 +121,13 @@ const rugs = [
     category: "Tapetes",
     sales: 9,
 
-    sizes: [
-      {
-        label: "65 × 45 cm",
-        price: 40,
-      },
-      {
-        label: "100 × 45 cm",
-        price: 90,
-      },
-      {
-        label: "120 × 45 cm",
-        price: 125,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 45 cm)",
-        price: (90 + 90) * DISCOUNT,
-        noDiscount: 90 + 90,
-      },
-      {
-        label: "KIT 3 peças: 2 (65 × 45 cm) e 1 (120 × 45 cm)",
-        price: (40 + 40 + 125) * DISCOUNT,
-        noDiscount: 40 + 40 + 125,
-      },
-    ],
+    sizes: withKits([
+      { label: "65 × 45 cm", price: 40 },
+      { label: "100 × 45 cm", price: 75 },
+      { label: "120 × 45 cm", price: 115 },
+      kit("100 × 45 cm", "100 × 45 cm"),
+      kit("65 × 45 cm", "65 × 45 cm", "120 × 45 cm"),
+    ]),
 
     colors: [
       "vermelho",
@@ -288,30 +220,13 @@ const rugs = [
     category: "Tapetes",
     sales: 13,
 
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 55,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 125,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 175,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (125 + 125) * DISCOUNT,
-        noDiscount: 125 + 125,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (55 + 55 + 175) * DISCOUNT,
-        noDiscount: 55 + 55 + 175,
-      },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 55 },
+      { label: "100 × 50 cm", price: 100 },
+      { label: "120 × 50 cm", price: 140 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
     colors: [
       "alecrim-verde militar",
@@ -388,63 +303,10 @@ const rugs = [
         },
       ],
 
-      "multicolorido": [
+      multicolorido: [
         {
           url: "/products/rugs/tapete-janine/multicolorido.jpg",
           alt: "100 × 50 cm",
-        },
-      ],
-    },
-  },
-
-  // Tapete Gisele
-  {
-    name: "Tapete Gisele",
-    category: "Tapetes",
-    sales: 1,
-
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 55,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 125,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 175,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (125 + 125) * DISCOUNT,
-        noDiscount: 125 + 125,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (55 + 55 + 175) * DISCOUNT,
-        noDiscount: 55 + 55 + 175,
-      },
-    ],
-
-    colors: ["preto-cinza", "telha-verde limao-vermelho-preto"],
-
-    images: {
-      "preto-cinza": [
-        {
-          url: "/products/rugs/tapete-gisele/preto-cinza.jpg",
-          alt: "73 × 52 cm",
-        },
-        {
-          url: "/products/rugs/tapete-gisele/preto-cinza-2.jpg",
-          alt: "73 × 52 cm",
-        },
-      ],
-      "telha-verde limao-vermelho-preto": [
-        {
-          url: "/products/rugs/tapete-gisele/telha-verde limao-vermelho-preto.jpg",
-          alt: "210 × 65 cm",
         },
       ],
     },
@@ -455,33 +317,13 @@ const rugs = [
     name: "Tapete Tulipas",
     category: "Tapetes",
 
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 65,
-        sales: 0,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 150,
-        sales: 0,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 205,
-        sales: 0,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (150 + 150) * DISCOUNT,
-        noDiscount: 150 + 150,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (65 + 65 + 205) * DISCOUNT,
-        noDiscount: 65 + 65 + 205,
-      },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 55 },
+      { label: "100 × 50 cm", price: 100 },
+      { label: "120 × 50 cm", price: 140 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
     colors: ["malva-cru-alecrim"],
 
@@ -505,30 +347,13 @@ const rugs = [
     category: "Tapetes",
     sales: 4,
 
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 70,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 160,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 225,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (160 + 160) * DISCOUNT,
-        noDiscount: 160 + 160,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (70 + 70 + 225) * DISCOUNT,
-        noDiscount: 70 + 70 + 225,
-      },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 55 },
+      { label: "100 × 50 cm", price: 100 },
+      { label: "120 × 50 cm", price: 140 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
     colors: ["telha-bege", "verde militar-bege", "preto-bege"],
 
@@ -574,95 +399,37 @@ const rugs = [
     },
   },
 
-  // Tapete Jaqueline
+  // Tapete Gisele
   {
-    name: "Tapete Jaqueline",
+    name: "Tapete Gisele",
     category: "Tapetes",
-    sales: 0,
+    sales: 1,
 
-    sizes: [
-  {
-    label: "70 × 50 cm",
-    price: 70,
-  },
-  {
-    label: "100 × 50 cm",
-    price: 160,
-  },
-  {
-    label: "120 × 50 cm",
-    price: 225,
-  },
-  {
-    label: "KIT 2 peças: 2 (100 × 50 cm)",
-    price: (160 + 160) * DISCOUNT,
-    noDiscount: 160 + 160,
-  },
-  {
-    label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-    price: (70 + 70 + 225) * DISCOUNT,
-    noDiscount: 70 + 70 + 225,
-  },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 60 },
+      { label: "100 × 50 cm", price: 105 },
+      { label: "120 × 50 cm", price: 155 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
-    colors: ["malva-bege"],
+    colors: ["preto-cinza", "telha-verde limao-vermelho-preto"],
 
     images: {
-      "malva-bege": [
+      "preto-cinza": [
         {
-          url: "/products/rugs/tapete-jaqueline/malva-bege.jpg",
-          alt: "75 × 45 cm",
+          url: "/products/rugs/tapete-gisele/preto-cinza.jpg",
+          alt: "73 × 52 cm",
         },
         {
-          url: "/products/rugs/tapete-jaqueline/malva-bege-2.jpg",
-          alt: "75 × 45 cm",
+          url: "/products/rugs/tapete-gisele/preto-cinza-2.jpg",
+          alt: "73 × 52 cm",
         },
       ],
-    },
-  },
-
-  // Tapete Jaqueline 12 Fios
-  {
-    name: "Tapete Jaqueline 12 Fios",
-    category: "Tapetes",
-    sales: 0,
-
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 120,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 275,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 385,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (275 + 275) * DISCOUNT,
-        noDiscount: 275 + 275,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (120 + 120 + 385) * DISCOUNT,
-        noDiscount: 120 + 120 + 385,
-      },
-    ],
-
-    colors: ["alecrim"],
-
-    images: {
-      alecrim: [
+      "telha-verde limao-vermelho-preto": [
         {
-          url: "/products/rugs/tapete-jaqueline-12-fios/alecrim.jpg",
-          alt: "86 × 42 cm",
-        },
-        {
-          url: "/products/rugs/tapete-jaqueline-12-fios/alecrim-2.jpg",
-          alt: "86 × 42 cm",
+          url: "/products/rugs/tapete-gisele/telha-verde limao-vermelho-preto.jpg",
+          alt: "210 × 65 cm",
         },
       ],
     },
@@ -674,33 +441,13 @@ const rugs = [
     category: "Tapetes",
     sales: 1,
 
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 65,
-        sales: 0,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 150,
-        sales: 0,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 205,
-        sales: 0,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (150 + 150) * DISCOUNT,
-        noDiscount: 150 + 150,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (65 + 65 + 205) * DISCOUNT,
-        noDiscount: 65 + 65 + 205,
-      },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 65 },
+      { label: "100 × 50 cm", price: 110 },
+      { label: "120 × 50 cm", price: 160 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
     colors: ["cru-vermelho"],
 
@@ -724,33 +471,13 @@ const rugs = [
     category: "Tapetes",
     sales: 2,
 
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 65,
-        sales: 0,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 150,
-        sales: 0,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 205,
-        sales: 0,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (150 + 150) * DISCOUNT,
-        noDiscount: 150 + 150,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (65 + 65 + 205) * DISCOUNT,
-        noDiscount: 65 + 65 + 205,
-      },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 70 },
+      { label: "100 × 50 cm", price: 115 },
+      { label: "120 × 50 cm", price: 170 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
     colors: ["bordo-verde militar"],
 
@@ -768,36 +495,79 @@ const rugs = [
     },
   },
 
+  // Tapete Jaqueline
+  {
+    name: "Tapete Jaqueline",
+    category: "Tapetes",
+    sales: 0,
+
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 70 },
+      { label: "100 × 50 cm", price: 115 },
+      { label: "120 × 50 cm", price: 170 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
+
+    colors: ["malva-bege"],
+
+    images: {
+      "malva-bege": [
+        {
+          url: "/products/rugs/tapete-jaqueline/malva-bege.jpg",
+          alt: "75 × 45 cm",
+        },
+        {
+          url: "/products/rugs/tapete-jaqueline/malva-bege-2.jpg",
+          alt: "75 × 45 cm",
+        },
+      ],
+    },
+  },
+
+  // Tapete Jaqueline 12 Fios
+  {
+    name: "Tapete Jaqueline 12 Fios",
+    category: "Tapetes",
+    sales: 0,
+
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 140 },
+      { label: "100 × 50 cm", price: 230 },
+      { label: "120 × 50 cm", price: 340 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
+
+    colors: ["alecrim"],
+
+    images: {
+      alecrim: [
+        {
+          url: "/products/rugs/tapete-jaqueline-12-fios/alecrim.jpg",
+          alt: "86 × 42 cm",
+        },
+        {
+          url: "/products/rugs/tapete-jaqueline-12-fios/alecrim-2.jpg",
+          alt: "86 × 42 cm",
+        },
+      ],
+    },
+  },
+
   // Tapete Hexágono
   {
     name: "Tapete Hexágono",
     category: "Tapetes",
     sales: 1,
 
-    sizes: [
-      {
-        label: "70 × 50 cm",
-        price: 70,
-      },
-      {
-        label: "100 × 50 cm",
-        price: 160,
-      },
-      {
-        label: "120 × 50 cm",
-        price: 225,
-      },
-      {
-        label: "KIT 2 peças: 2 (100 × 50 cm)",
-        price: (160 + 160) * DISCOUNT,
-        noDiscount: 160 + 160,
-      },
-      {
-        label: "KIT 3 peças: 2 (70 × 50 cm) e 1 (120 × 50 cm)",
-        price: (70 + 70 + 225) * DISCOUNT,
-        noDiscount: 70 + 70 + 225,
-      },
-    ],
+    sizes: withKits([
+      { label: "70 × 50 cm", price: 70 },
+      { label: "100 × 50 cm", price: 115 },
+      { label: "120 × 50 cm", price: 170 },
+      kit("100 × 50 cm", "100 × 50 cm"),
+      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
+    ]),
 
     colors: ["cru-cinza-bege"],
 
@@ -854,6 +624,43 @@ const rugs = [
     },
   },
 
+  // Tapete Moinho
+  {
+    name: "Tapete Moinho",
+    category: "Tapetes",
+    sales: 1,
+
+    sizes: [
+      {
+        label: "100 cm",
+        price: 250,
+      },
+      {
+        label: "150 cm",
+        price: 565,
+      },
+      {
+        label: "200 cm",
+        price: 1000,
+      },
+    ],
+
+    colors: ["multicolorido"],
+
+    images: {
+      multicolorido: [
+        {
+          url: "/products/rugs/tapete-moinho/multicolorido.jpg",
+          alt: "68 cm",
+        },
+        {
+          url: "/products/rugs/tapete-moinho/multicolorido-2.jpg",
+          alt: "68 cm",
+        },
+      ],
+    },
+  },
+
   // Tapete Maravilha
   {
     name: "Tapete Maravilha",
@@ -867,7 +674,11 @@ const rugs = [
       },
       {
         label: "150 cm",
-        price: 560,
+        price: 565,
+      },
+      {
+        label: "200 cm",
+        price: 1000,
       },
     ],
 
@@ -882,39 +693,6 @@ const rugs = [
         {
           url: "/products/rugs/tapete-maravilha/alecrim-verde militar-2.jpg",
           alt: "105 cm",
-        },
-      ],
-    },
-  },
-
-  // Tapete Moinho
-  {
-    name: "Tapete Moinho",
-    category: "Tapetes",
-    sales: 1,
-
-    sizes: [
-      {
-        label: "100 cm",
-        price: 250,
-      },
-      {
-        label: "150 cm",
-        price: 560,
-      },
-    ],
-
-    colors: ["multicolorido"],
-
-    images: {
-      "multicolorido": [
-        {
-          url: "/products/rugs/tapete-moinho/multicolorido.jpg",
-          alt: "68 cm",
-        },
-        {
-          url: "/products/rugs/tapete-moinho/multicolorido-2.jpg",
-          alt: "68 cm",
         },
       ],
     },
