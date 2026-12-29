@@ -101,36 +101,6 @@ const tableware = [
     },
   },
 
-  // Sousplat Concha
-  // {
-  //   name: "Sousplat Concha",
-  //   category: "Mesa Posta",
-  //   sales: 0,
-
-  //
-  //     {
-  //       label: "37 cm",
-  //       price: 30,
-  //     },
-  //     {
-  //       label: "KIT 6 peças: 6 (37 cm)",
-  //       price: (30 + 30 + 30 + 30 + 30 + 30) * DISCOUNT,
-  //       noDiscount: 30 + 30 + 30 + 30 + 30 + 30,
-  //     },
-  //   ],
-
-  //   colors: ["cru-malva-bordo"],
-
-  //   images: {
-  //     "cru-malva-bordo": [
-  //       {
-  //         url: "/products/tableware/sousplat-concha/cru-malva-bordo.jpg",
-  //         alt: "37 cm",
-  //       },
-  //     ],
-  //   },
-  // },
-
   // Trilho Losango
   {
     name: "Trilho Losango",
@@ -173,7 +143,7 @@ const tableware = [
     sizes: [
       {
         label: "110 × 40 cm",
-        price: 135,
+        price: 100,
       },
     ],
 

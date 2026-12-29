@@ -6,7 +6,7 @@ const bags = [
     sizes: [
       {
         label: "30 × 30 × 10 cm",
-        price: 80,
+        price: 75,
       },
     ],
     colors: ["verde militar"],
@@ -26,7 +26,7 @@ const bags = [
     sizes: [
       {
         label: "35 × 35 × 10 cm",
-        price: 80,
+        price: 75,
       },
     ],
     colors: ["cru-bege"
