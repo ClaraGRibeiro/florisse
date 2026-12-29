@@ -154,7 +154,7 @@ const tableware = [
     sizes: [
       {
         label: "120 × 35 cm",
-        price: 85,
+        price: 65,
       },
     ],
 
