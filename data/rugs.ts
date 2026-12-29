@@ -35,7 +35,7 @@ const rugs = [
   {
     name: "Tapete Cléo",
     category: "Tapetes",
-    sales: 4,
+    sales: 2,
 
     sizes: withKits([
       { label: "65 × 45 cm", price: 35 },
@@ -79,7 +79,7 @@ const rugs = [
   {
     name: "Tapete Cris",
     category: "Tapetes",
-    sales: 4,
+    sales: 2,
 
     sizes: withKits([
       { label: "65 × 45 cm", price: 40 },
@@ -628,7 +628,7 @@ const rugs = [
   {
     name: "Tapete Moinho",
     category: "Tapetes",
-    sales: 1,
+    sales: 0,
 
     sizes: [
       {
@@ -665,7 +665,7 @@ const rugs = [
   {
     name: "Tapete Maravilha",
     category: "Tapetes",
-    sales: 1,
+    sales: 0,
 
     sizes: [
       {

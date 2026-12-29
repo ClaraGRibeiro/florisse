@@ -138,7 +138,7 @@ const tableware = [
   {
     name: "Trilho Floral",
     category: "Mesa Posta",
-    sales: 1,
+    sales: 0,
 
     sizes: [
       {

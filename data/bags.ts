@@ -2,7 +2,7 @@ const bags = [
   {
     name: "Bolsa Redinha",
     category: "Bolsas",
-    sales: 1,
+    sales: 0,
     sizes: [
       {
         label: "30 × 30 × 10 cm",
