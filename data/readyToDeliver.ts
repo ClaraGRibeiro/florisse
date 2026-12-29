@@ -14,6 +14,15 @@ export type ReadyToDeliver = {
 const readyToDeliver: ReadyToDeliver[] = [
   {
     name: null,
+    productId: "tapete-sara",
+    color: "verde militar",
+    images: null,
+    size: "65 × 45 cm",
+    price: 25,
+    quantity: 1,
+  },
+  {
+    name: null,
     productId: "tapete-cleo",
     color: "malva",
     images: {
@@ -31,15 +40,6 @@ const readyToDeliver: ReadyToDeliver[] = [
     size: "65 × 45 cm",
     price: 30,
     quantity: 2,
-  },
-  {
-    name: null,
-    productId: "tapete-sara",
-    color: "verde militar",
-    images: null,
-    size: "65 × 45 cm",
-    price: 25,
-    quantity: 1,
   },
   {
     name: null,
