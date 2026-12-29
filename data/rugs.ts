@@ -320,6 +320,7 @@ const rugs = [
       "verde limao-cru",
       "cru-verde militar-alecrim",
       "bege-marrom",
+      "multicolorido",
     ],
 
     images: {
@@ -384,6 +385,13 @@ const rugs = [
         {
           url: "/products/rugs/tapete-janine/bege-marrom-2.jpg",
           alt: "70 × 50 cm",
+        },
+      ],
+
+      "multicolorido": [
+        {
+          url: "/products/rugs/tapete-janine/multicolorido.jpg",
+          alt: "100 × 50 cm",
         },
       ],
     },
