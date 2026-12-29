@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
 import { Product, ReadyProduct } from "@/types/product";
@@ -32,6 +32,32 @@ export default function Products({
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("relevancia");
 
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  // Ao trocar o filtro, leva o olhar para a grade de produtos. Só faz scroll se
+  // ela ainda está fora da tela, para não "puxar" a página quando o usuário já
+  // está vendo as peças.
+  const scrollToProducts = () => {
+    const grid = gridRef.current;
+
+    if (!grid) {
+      return;
+    }
+
+    if (grid.getBoundingClientRect().top < window.innerHeight - 24) {
+      return;
+    }
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    grid.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
   const handleCategoryChange = (newCategory: string) => {
     setCategory(newCategory);
 
@@ -44,6 +70,8 @@ export default function Products({
     }
 
     window.history.pushState({}, "", url);
+
+    scrollToProducts();
   };
 
   useEffect(() => {
@@ -193,7 +221,11 @@ export default function Products({
         setSort={setSort}
       />
 
-      <div className="mt-12 grid grid-cols-2 gap-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+      <div
+        ref={gridRef}
+        id="produtos-grade"
+        className="mt-12 grid scroll-mt-24 grid-cols-2 gap-2 md:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+      >
         {sortedProducts.map((product, index) => {
           const readyProduct =
             category === "Pronta Entrega" ? (product as ReadyProduct) : null;
