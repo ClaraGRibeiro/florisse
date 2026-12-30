@@ -615,7 +615,9 @@ const rugs = [
       },
     ],
 
-    colors: ["multicolorido"],
+    colors: ["multicolorido"
+      // , "alecrim"
+    ],
 
     images: {
       multicolorido: [
@@ -628,6 +630,16 @@ const rugs = [
           alt: "68 cm",
         },
       ],
+      // alecrim: [
+      //   {
+      //     url: "/products/rugs/tapete-moinho/alecrim.jpg",
+      //     alt: "68 cm",
+      //   },
+      //   {
+      //     url: "/products/rugs/tapete-moinho/alecrim-2.jpg",
+      //     alt: "68 cm",
+      //   },
+      // ],
     },
   },
 
