@@ -525,36 +525,6 @@ const rugs = [
     },
   },
 
-  // Tapete Jaqueline 12 Fios
-  {
-    name: "Tapete Jaqueline 12 Fios",
-    category: "Tapetes",
-    sales: 0,
-
-    sizes: withKits([
-      { label: "70 × 50 cm", price: 140 },
-      { label: "100 × 50 cm", price: 230 },
-      { label: "120 × 50 cm", price: 340 },
-      kit("100 × 50 cm", "100 × 50 cm"),
-      kit("70 × 50 cm", "70 × 50 cm", "120 × 50 cm"),
-    ]),
-
-    colors: ["alecrim"],
-
-    images: {
-      alecrim: [
-        {
-          url: "/products/rugs/tapete-jaqueline-12-fios/alecrim.jpg",
-          alt: "86 × 42 cm",
-        },
-        {
-          url: "/products/rugs/tapete-jaqueline-12-fios/alecrim-2.jpg",
-          alt: "86 × 42 cm",
-        },
-      ],
-    },
-  },
-
   // Tapete Hexágono
   {
     name: "Tapete Hexágono",

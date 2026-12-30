@@ -105,15 +105,6 @@ const readyToDeliver: ReadyToDeliver[] = [
     quantity: 1,
   },
   {
-    name: null,
-    productId: "tapete-jaqueline-12-fios",
-    color: "alecrim",
-    images: null,
-    size: "86 × 42 cm",
-    price: 110,
-    quantity: 1,
-  },
-  {
     name: "KIT Mesa Posta Tradicional",
     productId: "trilho-tradicional",
     color: "marrom",
